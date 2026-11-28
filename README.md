@@ -84,7 +84,12 @@ shader performance or compilation success.
   contract, [surface registry](Twin-Lanterns/API/0.1.0/PUBLIC_API.json) and
   [declaration reference](Twin-Lanterns/API/0.1.0/REFERENCE.md).
 - [Lunar Flower AI Seed — theory index](theory/README.md): separate proposed
-  AI architecture and six standing gates; [canonical contract](https://github.com/alia-june/ethical-and-intellectual-theory/blob/main/blue-prints/LUNAR_FLOWER_AI_SEED_EXPERT_SYSTEM_CONTRACT.md).
+  AI architecture and the **proposed seven-gate profile**; [lineage contract](https://github.com/alia-june/ethical-and-intellectual-theory/blob/main/blue-prints/LUNAR_FLOWER_AI_SEED_EXPERT_SYSTEM_CONTRACT.md).
+  Version route checked 2026-11-28: [pinned xOSG-1 Operations Contract](https://github.com/alia-june/ethical-and-intellectual-theory/blob/fa1de43c27557c9f4e277d8dd6fbd9fc96a46cae/blue-prints/gates/xOSG-1_OPERATIONS_CONTRACT.md)
+  and [25 November ordered-clearance erratum](https://github.com/alia-june/ethical-and-intellectual-theory/blob/fa1de43c27557c9f4e277d8dd6fbd9fc96a46cae/blue-prints/gates/ERRATA_2026-11-25_ORDERED_CLEARANCE_ALPHA_LOCK.md). Gate Six clears sixth;
+  Gate Seven — Alpha-Lock clears last after Gates One–Six clear in order for
+  the same candidate and effect scope. This is proposed theory, not project
+  adoption, operational instrumentation, or runtime production clearance.
   The [complete Gate 0 research](https://github.com/alia-june/ethical-and-intellectual-theory/tree/main/blue-prints/gates/gate-0)
   includes the eight accepted theoretical axioms, opt-in modular catalog, source
   ledgers, deferrals and unknowns. None is an implemented shader capability or
