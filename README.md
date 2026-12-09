@@ -65,7 +65,7 @@ existing effect and technique IDs when replacing the installed module.
 | Stable-1.4 | [ZIP](downloads/Twin-Lanterns-Stable-1.4-Input-Stability.zip) |
 
 [All eight ZIPs in one collection](downloads/Twin-Lanterns-Family-Input-Stability.zip)
-· [Original OSCO pair update](https://github.com/dastardlyrat/OpenSurface-CameraObscura-GuidedDetail#input-stability-download)
+· [Original OSCO pair update](downloads/OSCO-Guided-Detail-Input-Stability.zip)
 · [Historical packages and Fog Guard bundles](downloads/README.md#historical-packages).
 Standalone promoted ZIPs do not bundle Fog Guard or Lazara.
 

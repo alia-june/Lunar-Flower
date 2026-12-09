@@ -1,0 +1,18 @@
+{
+  "promotion_date": "2026-12-09",
+  "packages": [
+    {
+      "file": "OSCO-Guided-Detail-Input-Stability.zip",
+      "sha256": "3df479906f61ffa26d78d8869c2bc30245188f3ebd972cf31f3d2c07e84b6f7e",
+      "bytes": 19093,
+      "staged_candidate_sha256": "0ee6b726d16820ebef5279212ad64239c44305069b1c0d3ccb558915eee77269",
+      "shader_files": {
+        "effects/OSCO_GuidedDetailReclamation.fx": "bbbe1ec7e4e909ee6f89bef17915020a3157ec7054f4dcce909bbe55c31162b2",
+        "effects/OSCO_GuidedInkLines.fx": "d54379c3d3e13cd934283064975660e507b925dfbdb83fb44c89dd4ff491ee14",
+        "header/OSCO_GuidedDetail_Common.fxh": "23caee3b36667ad2e452827ae0e217704db76a0652a23308111bd09341d6a329",
+        "header/OSCO_GuidedDetail_DebugVisibility.fxh": "63eb0f9380f3538fa66353ff9e75aa3fb5e2de30cde1c33882145858544de41f",
+        "header/OSCO_GuidedDetail_FrameInput.fxh": "5b07598456bbe8d10f13256f5e7bedf183afd2f2513a31b274e23e9f04f84111"
+      }
+    }
+  ]
+}

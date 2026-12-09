@@ -42,5 +42,14 @@ def main():
         with ZipFile(collection) as archive:
             assert archive.testzip() is None
             for item in packages:assert archive.read(item['file'])==(downloads/item['file']).read_bytes()
+    mirror = downloads/'OSCO_INPUT_STABILITY_RELEASE.json'
+    if TWIN and mirror.exists():
+        for item in json.loads(mirror.read_text())['packages']:
+            path = downloads/item['file']; assert digest(path.read_bytes()) == item['sha256']
+            assert (downloads/(path.name+'.sha256')).read_text().strip() == item['sha256']+'  '+path.name
+            with ZipFile(path) as archive:
+                assert archive.testzip() is None
+                manifest = json.loads(archive.read('RELEASE_MANIFEST.json'))
+                assert all(digest(archive.read(n)) == h for n,h in manifest['files'].items())
     print('PASS:',len(packages),'promoted packages match exact repository shader bytes, hashes, validation records and aliases.')
 if __name__=='__main__':main()

@@ -41,6 +41,16 @@ validation remain pending. [Scope and cost](../Twin-Lanterns/FRAME_INPUT_STABILI
 · [Release manifests and checksums](INPUT_STABILITY_RELEASE.json).
 Standalone ZIPs do not include Fog Guard or Lazara.
 
+## Original OSCO pair — promoted package
+
+[Download Guided Detail Reclamation + Guided Ink Lines](OSCO-Guided-Detail-Input-Stability.zip)
+· [SHA-256](OSCO-Guided-Detail-Input-Stability.zip.sha256)
+· [Package manifest](OSCO_INPUT_STABILITY_RELEASE.json).
+
+Includes the original pair's updated source and headers. Replace the existing
+Guided Detail module. The upstream source-repository update is awaiting write
+access; this download already contains the promoted shader code.
+
 ## Historical packages
 
 The packages below predate the input-stability update. They remain unchanged
