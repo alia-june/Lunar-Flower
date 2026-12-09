@@ -38,7 +38,7 @@ def validate_source() -> dict[str, bytes]:
         raise ValueError('No-Voxel source still contains a voxel resource, provider or control')
     effect = payload[EFFECT].decode()
     if re.findall(r'\bpass\s+(\w+)', effect) != [
-            'TwinLanternTransport', 'TwinLanternResolveHorizontal',
+            'CaptureFrameInputs', 'TwinLanternTransport', 'TwinLanternResolveHorizontal',
             'TwinLanternResolveVertical', 'TwinLanternComposite']:
         raise ValueError('Unexpected No-Voxel pass graph')
     failures = audit(sources(SHADERS), entrypoints=(
@@ -93,8 +93,8 @@ def package(output: Path) -> dict:
         'schema': 'twin-lanterns-no-voxel-bundle-v1',
         'effect_files': [EFFECT, FOG_EFFECT],
         'technique_order': list(TECHNIQUES),
-        'twin_lantern_pass_count': 4,
-        'twin_lantern_texture_2d_count': 3,
+        'twin_lantern_pass_count': 5,
+        'twin_lantern_texture_2d_count': 5,
         'twin_lantern_texture_3d_count': 0,
         'twin_lantern_compute_pass_count': 0,
         'fog_guard_component_sha256': fog_sha,

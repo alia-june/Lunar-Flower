@@ -18,7 +18,7 @@ import test_twin_lantern_screen_surface as cpu
 
 
 TEXTURES = r'''
-int fixture=0,depthSamples=0,colorSamples=0,imageReads=0;
+int fixture=0,depthSamples=0,colorSamples=0;
 float2 lastDepthUv(0,0);
 float CAMERA_OBSCURA_LoadDepth(float2 uv){
  ++depthSamples;lastDepthUv=uv;
@@ -43,7 +43,7 @@ def effect_cpp():
     text += r'''
 int LUNAR_FLOWER_TLDLRawSampler=1,LUNAR_FLOWER_TLDLResolveHSampler=2,LUNAR_FLOWER_TLDLResolveVSampler=3;
 float4 tex2D(int sampler,float2 uv){++imageReads;
- if(sampler==ReShade::BackBuffer)return float4(CAMERA_OBSCURA_LoadColor(uv),1);
+ if(sampler==CAMERA_OBSCURA_FrameColorSampler)return float4(CAMERA_OBSCURA_LoadColor(uv),1);
  return float4(.4f,.3f,.2f,.8f);}
 float smoothstep(float a,float b,float x){float t=saturate((x-a)/(b-a));return t*t*(3-2*t);}
 float3 lerp(float3 a,float3 b,float t){return a+(b-a)*t;}
@@ -163,7 +163,7 @@ int main(){try{
   reset();LUNAR_FLOWER_TLDLRaw_PS(position,uv);LUNAR_FLOWER_TLDLResolveH_PS(position,uv);LUNAR_FLOWER_TLDLResolveV_PS(position,uv);
   check(depthSamples==0&&imageReads==0&&colorSamples==0,"source bypass did lighting work");
   auto source=LUNAR_FLOWER_TLDLDisplay_PS(position,uv);
-  check(close(source.rgb(),float3(.6f,.4f,.2f))&&depthSamples==0&&imageReads==1,"source bypass changed output");
+  check(close(source.rgb(),float3(.6f,.4f,.2f))&&depthSamples==0&&imageReads==0&&colorSamples==1,"source bypass changed output");
  }
  LUNAR_FLOWER_TwinLanternsDirectionLabView=0;LUNAR_FLOWER_TwinLanternsDirectionLabEnabled=true;
  LUNAR_FLOWER_TwinLanternsDirectionLabStrength=.272f;fixture=3;reset();
@@ -214,21 +214,21 @@ CAMERA_OBSCURA_Hit CAMERA_OBSCURA_TraceDDA(CAMERA_OBSCURA_Ray ray,CAMERA_OBSCURA
 
     def test_source_and_resource_independence(self):
         payload = validate_source()
-        self.assertEqual(len(payload), 10)
+        self.assertEqual(len(payload), 11)
         old_root = ROOT / 'Twin-Lanterns/No-Voxel/reshade-shaders'
         old = {str(p): p.read_bytes() for p in old_root.rglob('*') if p.is_file()}
         self.assertFalse(texture_names(payload) & texture_names(old))
         records = json.loads((BUILD / 'SOURCE_LINEAGE.json').read_text())['files']
-        self.assertEqual(sum(i['byte_identical'] for i in records), 7)
+        self.assertEqual(sum(i['byte_identical'] for i in records), 6)
 
     def test_unsafe_sampling_is_detected(self):
         texts = sources(SHADERS)
         helper = next(n for n in texts if n.endswith('LUNAR_FLOWER_TwinLanternScreenSurface.fxh'))
         texts[helper] = texts[helper].replace(
-            'tex2Dlod(ReShade::BackBuffer, float4(hit.uv, 0.0, 0.0)).rgb',
-            'CAMERA_OBSCURA_LoadColor(hit.uv)')
+            'tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(hit.uv, 0.0, 0.0)).rgb',
+            'tex2D(CAMERA_OBSCURA_FrameColorSampler, hit.uv).rgb')
         failures = audit(texts, entrypoints=('LUNAR_FLOWER_TLDLEvaluateDirections',))
-        self.assertTrue(any('CAMERA_OBSCURA_LoadColor -> tex2D' in f for f in failures), failures)
+        self.assertTrue(any('SampleScreenDonor -> tex2D' in f for f in failures), failures)
 
     def test_reproducible_package_and_matched_presets(self):
         with tempfile.TemporaryDirectory(prefix='tl-direction-package-') as tmp:

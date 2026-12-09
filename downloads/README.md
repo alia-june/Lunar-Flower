@@ -19,13 +19,40 @@ The [stable default alias](Twin-Lanterns-Default.zip) is byte-identical to the
 shader/include set, selected defaults and validation records. Older builds
 remain available below. The third stage and temporal history are not included.
 
+## Promoted family — 2026-12-09
+
+Fresh input capture and invalid-depth handling are included in each standalone
+ZIP below. Existing controls/defaults are preserved. One capture pass and about
+84.38 MiB per enabled effect at 1440p are added; native compiler and game/GPU
+validation remain pending. [Scope and cost](../Twin-Lanterns/FRAME_INPUT_STABILITY.md).
+
+| Build | Promoted download |
+| --- | --- |
+| Bounce-Lab | [ZIP](Twin-Lanterns-Bounce-Lab-Input-Stability.zip) |
+| Cracked-Crystal | [ZIP](Twin-Lanterns-Cracked-Crystal-Input-Stability.zip) |
+| Direction-Lab | [ZIP](Twin-Lanterns-Direction-Lab-Input-Stability.zip) |
+| Fidelity-Overdrive | [ZIP](Twin-Lanterns-Fidelity-Overdrive-Input-Stability.zip) |
+| Full-Resolution-Dual-Ray-Alpha | [ZIP](Twin-Lanterns-Full-Resolution-Dual-Ray-Alpha-Input-Stability.zip) |
+| No-Voxel | [ZIP](Twin-Lanterns-No-Voxel-Input-Stability.zip) |
+| Provider-Performance | [ZIP](Twin-Lanterns-Provider-Performance-Input-Stability.zip) |
+| Stable-1.4 | [ZIP](Twin-Lanterns-Stable-1.4-Input-Stability.zip) |
+
+[All eight ZIPs in one collection](Twin-Lanterns-Family-Input-Stability.zip)
+· [Release manifests and checksums](INPUT_STABILITY_RELEASE.json).
+Standalone ZIPs do not include Fog Guard or Lazara.
+
+## Historical packages
+
+The packages below predate the input-stability update. They remain unchanged
+for comparison and rollback. Current promoted builds are in the table above.
+
 ## Previous identity — Spoke Lab 2
 
 [Previous Spoke Lab 2 ZIP](Kriespinne-Spoke-Lab-2.zip)
 · [SHA-256](Kriespinne-Spoke-Lab-2.zip.sha256)
 
-Cracked Crystal preserves this build's shader code and preset values. The
-current package has the new public name and preset filename.
+This archive preserves the earlier Spoke Lab 2 shader code and preset values.
+The current Cracked Crystal download also includes the input-stability update.
 
 ## Kriegsspinne — Reference Build Candidate 1
 

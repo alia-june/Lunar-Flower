@@ -31,29 +31,43 @@ remains 0.25, retention 0.5, and Maximum Added Light 0.20.
 4. Enable **Lunar Flower - Twin Lanterns: Spoke Lab 2**. Keep the game’s working
    depth configuration and disable other Twin Lanterns techniques.
 
-This uses six current-frame working fields and seven passes. The second stage
+The input-stability update uses six lighting fields, two owned input textures
+and eight passes. The second stage
 reads calculated first light; it does not launch secondary ray marches. The
 planned third stage and temporal spoke cycling are not implemented. The owner
 prefers this configuration in Phantom Brigade; game response can differ.
 
-Cracked Crystal preserves the shader code and settings of the tested
-[Spoke Lab 2 build](downloads/Kriespinne-Spoke-Lab-2.zip). The release name and
-preset filename changed. FX frontend and previous CPU checks are documented in the
-[validation record](Twin-Lanterns/Cracked-Crystal/VALIDATION.json); they do not supply
-native driver compilation or controlled GPU timing.
+The input-stability update adds fresh color/depth capture and invalid-depth
+rejection while preserving the ray directions, lighting formulas and controls of
+the prior Spoke Lab 2 configuration. It adds about **84.38 MiB at 1440p per enabled
+effect**, plus capture bandwidth. It cannot repair game buffers already mismatched
+by frame generation or upscaling.
 
-## Other builds
+[Update scope and resource cost](Twin-Lanterns/FRAME_INPUT_STABILITY.md)
+· [Current validation](Twin-Lanterns/Cracked-Crystal/VALIDATION.json).
+FX frontend and CPU checks do not establish native driver compilation, game
+visual acceptance or GPU timing.
 
-| Build | Purpose | Download or details |
-|---|---|---|
-| **Spoke Lab 2** | Previous download identity for the current shader and settings | [ZIP](downloads/Kriespinne-Spoke-Lab-2.zip) · [Current setup](Twin-Lanterns/Cracked-Crystal/README.md) |
-| **Kriegsspinne — Reference Build Candidate 1** | Earlier reference with provider/budget comparisons and a marched extra gather | [ZIP](downloads/Kriegsspinne-Reference-Build-Candidate-1.zip) · [Setup](Twin-Lanterns/Provider-Performance/README.md) |
-| **Crystal Spider - Beta + Fog Guard V2** | Earlier voxel-lighting build with Fog Guard Capture → Crystal Spider → Restore and a starter preset | [ZIP](https://raw.githubusercontent.com/alia-june/Lunar-Flower/main/downloads/Crystal-Spider-Beta.zip) · [Setup](docs/CRYSTAL_SPIDER_BUNDLE.md) |
-| **Stable 1.4** | Original fixed baseline | [Build](Twin-Lanterns/Stable-1.4/) |
-| **Fidelity Overdrive** | Independent fidelity and highlight-protection candidate | [Build](Twin-Lanterns/Fidelity-Overdrive/) |
-| **No Voxel** | Dual screen tracing without voxel resources; includes Fog Guard V2 | [ZIP](https://raw.githubusercontent.com/alia-june/Lunar-Flower/main/downloads/Twin-Lanterns-No-Voxel.zip) · [Setup](Twin-Lanterns/No-Voxel/) |
-| **Direction Lab / Bounce Lab** | Earlier direction, provider and bounce experiments | [Direction Lab](Twin-Lanterns/Direction-Lab/) · [Bounce Lab](Twin-Lanterns/Bounce-Lab/) |
-| **Full Resolution Dual Ray Alpha** | Voxel-proxy research source underlying Crystal Spider | [Build and history](Twin-Lanterns/Full-Resolution-Dual-Ray-Alpha/) |
+## Family downloads — input-stability update
+
+All eight builds were promoted on 2026-12-09. Choose one variant; retain its
+existing effect and technique IDs when replacing the installed module.
+
+| Build | Promoted download |
+| --- | --- |
+| Bounce-Lab | [ZIP](downloads/Twin-Lanterns-Bounce-Lab-Input-Stability.zip) |
+| Cracked-Crystal | [ZIP](downloads/Twin-Lanterns-Cracked-Crystal-Input-Stability.zip) |
+| Direction-Lab | [ZIP](downloads/Twin-Lanterns-Direction-Lab-Input-Stability.zip) |
+| Fidelity-Overdrive | [ZIP](downloads/Twin-Lanterns-Fidelity-Overdrive-Input-Stability.zip) |
+| Full-Resolution-Dual-Ray-Alpha | [ZIP](downloads/Twin-Lanterns-Full-Resolution-Dual-Ray-Alpha-Input-Stability.zip) |
+| No-Voxel | [ZIP](downloads/Twin-Lanterns-No-Voxel-Input-Stability.zip) |
+| Provider-Performance | [ZIP](downloads/Twin-Lanterns-Provider-Performance-Input-Stability.zip) |
+| Stable-1.4 | [ZIP](downloads/Twin-Lanterns-Stable-1.4-Input-Stability.zip) |
+
+[All eight ZIPs in one collection](downloads/Twin-Lanterns-Family-Input-Stability.zip)
+· [Original OSCO pair update](https://github.com/dastardlyrat/OpenSurface-CameraObscura-GuidedDetail#input-stability-download)
+· [Historical packages and Fog Guard bundles](downloads/README.md#historical-packages).
+Standalone promoted ZIPs do not bundle Fog Guard or Lazara.
 
 [Lazara](https://github.com/dastardlyrat/Lazara-Reshade-Revival-Package)
 · [Crystal Spider without Fog Guard](https://raw.githubusercontent.com/alia-june/Lunar-Flower/main/downloads/Crystal-Spider-Beta-standalone.zip)

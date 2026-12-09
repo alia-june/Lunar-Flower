@@ -1,5 +1,9 @@
 # Twin Lanterns — Direction Lab
 
+**Input-stability update promoted 2026-12-09.** [Download this build](../../downloads/Twin-Lanterns-Direction-Lab-Input-Stability.zip).
+See [scope, cost and testing](../FRAME_INPUT_STABILITY.md). Earlier download links
+and validation records below are retained as release history.
+
 A voxel-free first-pass lighting experiment for comparing directional coverage
 and understanding why transport contributes little or changes abruptly.
 
@@ -88,7 +92,7 @@ native ReShade compilation, game captures or GPU performance measurements;
 those remain pending. There is no claim that this fixes the reported Elden
 Ring cutoff.
 
-Three full-resolution RGBA16F working textures and four pixel passes remain.
+Three full-resolution RGBA16F lighting fields plus two input textures use five pixel passes.
 No voxel resources or temporal history are included. `SOURCE_LINEAGE.json`
 identifies every parent and changed file; shared includes other than the local
 traversal file retain their source bytes. Software uses the repository MIT

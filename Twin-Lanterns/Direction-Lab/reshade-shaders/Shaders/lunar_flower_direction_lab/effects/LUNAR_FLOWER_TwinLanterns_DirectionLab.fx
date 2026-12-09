@@ -655,7 +655,7 @@ LUNAR_FLOWER_TLDLEvaluateComposite(
     float4 reconstructed = LUNAR_FLOWER_TLDLApplyEdgeFill(
         uv, vertical, centerGuide, edgeFillTarget, edgeFillAdded);
     reconstructed = LUNAR_FLOWER_TLDLApplyDepthShaping(uv, reconstructed, centerGuide);
-    float3 source = saturate(tex2D(ReShade::BackBuffer, uv).rgb);
+    float3 source = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb);
     float effectiveStrength = 0.0;
     float4 intended = LUNAR_FLOWER_TLDLApplyRenderIntent(
         source,
@@ -692,7 +692,7 @@ float4 LUNAR_FLOWER_TLDLDisplay_PS(
     float2 uv : TEXCOORD) : SV_Target
 {
     if (LUNAR_FLOWER_TLDLSourceOnly())
-        return float4(saturate(tex2D(ReShade::BackBuffer, uv).rgb), 1.0);
+        return float4(saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb), 1.0);
     if (LUNAR_FLOWER_TwinLanternsDirectionLabView == 14)
     {
         float depth = CAMERA_OBSCURA_LoadDepth(uv);
@@ -758,6 +758,16 @@ float4 LUNAR_FLOWER_TLDLDisplay_PS(
 technique LUNAR_FLOWER_TwinLanternsDirectionLab
 < ui_label = "Lunar Flower - Twin Lanterns: Direction Lab"; ui_tooltip = "Voxel-free directional coverage experiment.\nCompare four cardinal with four diagonal directions at fixed DDA/march sample budgets and equal pixel/depth travel. Mixed uses eight directions and more work.\nProvider diagnostics expose hits, raw donors and weighted signals before reconstruction/strength/fade. Four pixel passes; current-frame screen evidence only."; >
 {
+    pass CaptureFrameInputs
+    {
+        VertexShader = PostProcessVS;
+        PixelShader = FrameInputCapturePS;
+        RenderTarget0 = LFInput_DirectionLabColorTex;
+        RenderTarget1 = LFInput_DirectionLabDepthTex;
+        ClearRenderTargets = true;
+        VertexCount = 3;
+    }
+
     pass TwinLanternTransport
     {
         VertexShader = PostProcessVS;

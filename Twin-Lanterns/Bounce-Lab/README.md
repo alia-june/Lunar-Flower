@@ -1,5 +1,9 @@
 # Twin Lanterns — Bounce Lab
 
+**Input-stability update promoted 2026-12-09.** [Download this build](../../downloads/Twin-Lanterns-Bounce-Lab-Input-Stability.zip).
+See [scope, cost and testing](../FRAME_INPUT_STABILITY.md). Earlier download links
+and validation records below are retained as release history.
+
 An isolated voxel-free experiment combining screen-space light transport with
 a limited current-frame color-continuity approximation. The Direction Lab
 Cardinal + DDA/March baseline remains available unchanged.
@@ -24,7 +28,7 @@ No existing shader/download is replaced and no full Lazara preset is changed.
 
 ## Light transport and degradation
 
-The six ordered pixel passes are first transport, horizontal resolve, vertical
+The seven ordered pixel passes are fresh input capture, first transport, horizontal resolve, vertical
 resolve, bounded first-light capture, second gather, and final composite.
 
 The capture contains only the first pass's actual bounded, faded **added light**.

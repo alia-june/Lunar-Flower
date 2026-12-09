@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+import package_crystal_spider_bundle as bundler
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from package_crystal_spider_bundle import ROOT, CRYSTAL_EFFECT, FOG_EFFECT, load_component, package
@@ -15,8 +17,18 @@ class CrystalSpiderBundleTests(unittest.TestCase):
     def test_complete_ordered_bundle_preserves_components_and_defaults(self):
         with tempfile.TemporaryDirectory(prefix='crystal-fog-bundle-') as tmp:
             first, second = Path(tmp) / 'first.zip', Path(tmp) / 'second.zip'
-            package(first)
-            package(second)
+            # Published bundles are immutable. Validate their historical source
+            # against the standalone archive, not this newer local candidate.
+            archived_build = Path(tmp) / 'published-source'
+            with ZipFile(ROOT / 'downloads/Crystal-Spider-Beta-standalone.zip') as archived:
+                for name in archived.namelist():
+                    if name.startswith('reshade-shaders/') and name.endswith(('.fx', '.fxh')):
+                        path = archived_build / name
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(archived.read(name))
+            with patch.object(bundler, 'BUILD', archived_build):
+                package(first)
+                package(second)
             self.assertEqual(first.read_bytes(), second.read_bytes(), 'Build must be reproducible')
             self.assertEqual(first.read_bytes(), (ROOT / 'downloads/Crystal-Spider-Beta.zip').read_bytes(),
                              'Published bundle must match the current reproducible build')
@@ -57,6 +69,13 @@ class CrystalSpiderBundleTests(unittest.TestCase):
                 for name, value in [('ShadeOutside', '0'), ('Strength', '1'), ('DepthStart', '.005'), ('DepthEnd', '.05'), ('DebugView', '0')]:
                     self.assertEqual(Decimal(fog['BWBlackWandX_Guard_' + name]), Decimal(value))
                 self.assertIn('components/fog-guard/LICENSES/VENDORED-SOURCE-NOTICE.md', bundle.namelist())
+
+    def test_current_candidate_cannot_use_stale_published_component(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'stale.zip'
+            with self.assertRaisesRegex(ValueError, 'stale relative'):
+                package(output)
+            self.assertFalse(output.exists())
 
     def _component(self, tmp, names):
         path = Path(tmp) / 'component.zip'

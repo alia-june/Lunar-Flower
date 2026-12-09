@@ -1,5 +1,9 @@
 # Twin Lanterns: Fidelity Overdrive
 
+**Input-stability update promoted 2026-12-09.** [Download this build](../../downloads/Twin-Lanterns-Fidelity-Overdrive-Input-Stability.zip).
+See [scope, cost and testing](../FRAME_INPUT_STABILITY.md). Earlier download links
+and validation records below are retained as release history.
+
 Fidelity Overdrive is the high-headroom Twin Lanterns candidate for Lunar
 Flower. It keeps the fixed transport, reconstruction, edge-isolation, and
 bounded composite architecture, then adds two independent controls after

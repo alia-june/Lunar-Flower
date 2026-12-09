@@ -70,7 +70,7 @@ def validate_source() -> dict[str, bytes]:
     validate_declaration_names(payload)
     effect = payload[EFFECT].decode()
     passes = re.findall(r'^\s*pass\s+(\w+)', effect, re.M)
-    if passes != ['TwinLanternTransport', 'TwinLanternResolveHorizontal', 'TwinLanternResolveVertical',
+    if passes != ['CaptureFrameInputs', 'TwinLanternTransport', 'TwinLanternResolveHorizontal', 'TwinLanternResolveVertical',
                   'TwinLanternCaptureFirstLight', 'TwinLanternSecondBounce', 'TwinLanternComposite']:
         raise ValueError('Unexpected performance-probe pass order')
     failures = audit(sources(SHADERS), entrypoints=(
@@ -137,7 +137,7 @@ def package(output: Path) -> dict:
         'shader_source_commit': '202d58729fb4e90a0f3bf0d121cd4c34e0076087',
         'technique': TECHNIQUE, 'compile_time_provider_selection': True,
         'independent_traversal_budgets': True, 'ray_reach_preserved': True,
-        'pass_count': 6, 'working_texture_2d_count': 5,
+        'pass_count': 7, 'working_texture_2d_count': 7,
         'cached_first_light_final_composite': True,
         'recomputed_composite_comparison_preset': True,
         'gpu_timing_measured': False, 'native_compile_performed': False,

@@ -28,7 +28,7 @@ def validate_source() -> dict[str, bytes]:
     validate_includes(payload)
     effect = payload[EFFECT].decode()
     if re.findall(r'^\s*pass\s+(\w+)', effect, re.M) != [
-            'TwinLanternTransport', 'TwinLanternResolveHorizontal',
+            'CaptureFrameInputs', 'TwinLanternTransport', 'TwinLanternResolveHorizontal',
             'TwinLanternResolveVertical', 'TwinLanternCaptureFirstLight',
             'TwinLanternSecondBounce', 'TwinLanternComposite']:
         raise ValueError('Unexpected Bounce Lab pass order')
@@ -80,7 +80,7 @@ def package(output: Path) -> dict:
     payload['LICENSE'] = (ROOT / 'LICENSE').read_bytes()
     manifest = {
         'schema': 'twin-lanterns-bounce-lab-v1', 'effect_files': [EFFECT],
-        'technique': TECHNIQUE, 'pass_count': 6, 'working_texture_2d_count': 5,
+        'technique': TECHNIQUE, 'pass_count': 7, 'working_texture_2d_count': 7,
         'bounce_input': 'bounded and faded first-pass added-light field',
         'extra_bounce_count': 1, 'final_image_feedback': False,
         'dropout_renormalization': False, 'frame_randomization': False,

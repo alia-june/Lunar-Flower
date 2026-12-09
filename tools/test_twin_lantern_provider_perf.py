@@ -299,7 +299,7 @@ class ProviderPerformanceTests(unittest.TestCase):
 
     def test_source_resource_independence_and_budget_matrix(self):
         payload = validate_source()
-        self.assertEqual(len(payload), 10)
+        self.assertEqual(len(payload), 11)
         old = {str(p): p.read_bytes() for p in parent.SHADERS.rglob('*') if p.is_file()}
         self.assertFalse(texture_names(payload) & texture_names(old))
         rows = list(csv.DictReader(io.StringIO(matrix())))

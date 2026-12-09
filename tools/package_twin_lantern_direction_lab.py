@@ -28,7 +28,7 @@ def validate_source() -> dict[str, bytes]:
     validate_includes(payload)
     effect = payload[EFFECT].decode()
     if re.findall(r'\bpass\s+(\w+)', effect) != [
-            'TwinLanternTransport', 'TwinLanternResolveHorizontal',
+            'CaptureFrameInputs', 'TwinLanternTransport', 'TwinLanternResolveHorizontal',
             'TwinLanternResolveVertical', 'TwinLanternComposite']:
         raise ValueError('Unexpected Direction Lab pass graph')
     text = '\n'.join(b.decode() for b in payload.values())
@@ -80,7 +80,7 @@ def package(output: Path) -> dict:
         'provider_maximum_samples_per_direction': {'dda': 32, 'march': 16},
         'fixed_dda_budget': True,
         'direction_independent_depth_travel': True,
-        'pass_count': 4, 'working_texture_2d_count': 3,
+        'pass_count': 5, 'working_texture_2d_count': 5,
         'voxel_resources': False, 'temporal_history': False,
         'native_compile_performed': False, 'visual_test_performed': False,
         'files': {n: digest(b) for n, b in sorted(payload.items())},

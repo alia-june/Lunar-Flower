@@ -1,5 +1,9 @@
 # Twin Lanterns — Kriegsspinne
 
+**Input-stability update promoted 2026-12-09.** [Download this build](../../downloads/Twin-Lanterns-Provider-Performance-Input-Stability.zip).
+See [scope, cost and testing](../FRAME_INPUT_STABILITY.md). Earlier download links
+and validation records below are retained as release history.
+
 **Reference Build Candidate 1**
 
 [Download Kriegsspinne — Reference Build Candidate 1](../../downloads/Kriegsspinne-Reference-Build-Candidate-1.zip)
@@ -17,8 +21,8 @@ The corrected build still needs native compilation and in-game verification.
 
 A separate Bounce Lab derivative for the reported eight-versus-four-direction
 cost in Elden Ring on an RX 7700 XT. It retains the bounce, decay, uncertainty,
-color and hard-bound controls. There are no new full-resolution textures or
-passes: five RGBA16F working fields and six pixel passes, as in Bounce Lab.
+color and hard-bound controls. Five RGBA16F lighting fields and two owned input textures use seven pixel
+passes, as in the patched Bounce Lab.
 
 ## Cached final composition
 

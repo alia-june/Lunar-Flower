@@ -517,7 +517,7 @@ CAMERA_OBSCURA_TL09EvaluateComposite(
     float4 vertical = CAMERA_OBSCURA_TL09DepthAwareUpsample(uv);
     float4 reconstructed = CAMERA_OBSCURA_TL09ApplyEdgeFill(
         uv, vertical, edgeFillTarget, edgeFillAdded);
-    float3 source = saturate(tex2D(ReShade::BackBuffer, uv).rgb);
+    float3 source = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb);
     float receiverValid = CAMERA_OBSCURA_DepthConfidence(
         CAMERA_OBSCURA_LoadDepth(uv));
     return CAMERA_OBSCURA_API_BuildTL09Composite(
@@ -575,6 +575,16 @@ float4 CAMERA_OBSCURA_TL09Display_PS(
 technique CAMERA_OBSCURA_TwinLantern
 < ui_label = "Camera Obscura - Twin Lantern"; ui_tooltip = "Screen-space indirect light reconstructed from four cardinal transport directions.\nSurface evidence controls a depth-aware full-resolution reconstruction before a bounded source-preserving composite.\nNo denoiser or temporal history is included."; >
 {
+    pass CaptureFrameInputs
+    {
+        VertexShader = PostProcessVS;
+        PixelShader = FrameInputCapturePS;
+        RenderTarget0 = LFInput_Stable14ColorTex;
+        RenderTarget1 = LFInput_Stable14DepthTex;
+        ClearRenderTargets = true;
+        VertexCount = 3;
+    }
+
     pass TwinLanternTransport
     {
         VertexShader = PostProcessVS;

@@ -249,11 +249,11 @@ class BounceLabTests(unittest.TestCase):
 
     def test_source_fields_and_independent_resources(self):
         payload = validate_source()
-        self.assertEqual(len(payload), 10)
+        self.assertEqual(len(payload), 11)
         old = {str(p): p.read_bytes() for p in parent.SHADERS.rglob('*') if p.is_file()}
         self.assertFalse(texture_names(payload) & texture_names(old))
         lineage = json.loads((BUILD / 'SOURCE_LINEAGE.json').read_text())['files']
-        self.assertEqual(sum(i['byte_identical'] for i in lineage), 8)
+        self.assertEqual(sum(i['byte_identical'] for i in lineage), 7)
 
     def test_secondary_gradient_regression_is_detected(self):
         texts = sources(SHADERS)

@@ -111,6 +111,8 @@ struct float4 {
  float4(float3 c,float w):x(c.x),y(c.y),z(c.z),a(w){}
  float3 rgb()const{return {x,y,z};}
 };
+int imageReads=0;
+constexpr int CAMERA_OBSCURA_FrameColorSampler = 0; // owned color fixture
 namespace ReShade { const int BackBuffer=0; }
 #define BUFFER_RCP_WIDTH (1.f/64.f)
 #define BUFFER_RCP_HEIGHT (1.f/64.f)

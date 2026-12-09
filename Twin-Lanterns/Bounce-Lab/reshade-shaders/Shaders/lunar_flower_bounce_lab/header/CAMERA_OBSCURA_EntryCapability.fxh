@@ -2,15 +2,16 @@
 #define CAMERA_OBSCURA_ENTRY_CAPABILITY_FXH
 
 #include "CAMERA_OBSCURA_AtomicCommon.fxh"
+#include "CAMERA_OBSCURA_FrameInput.fxh"
 
 float CAMERA_OBSCURA_LoadDepth(float2 uv)
 {
-    return saturate(ReShade::GetLinearizedDepth(CAMERA_OBSCURA_SaturateUV(uv)));
+    return saturate(CAMERA_OBSCURA_FrameDepth(CAMERA_OBSCURA_SaturateUV(uv)));
 }
 
 float3 CAMERA_OBSCURA_LoadColor(float2 uv)
 {
-    return tex2D(ReShade::BackBuffer, CAMERA_OBSCURA_SaturateUV(uv)).rgb;
+    return tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(CAMERA_OBSCURA_SaturateUV(uv), 0.0, 0.0)).rgb;
 }
 
 float3 CAMERA_OBSCURA_BuildProxyNormal(float2 uv)

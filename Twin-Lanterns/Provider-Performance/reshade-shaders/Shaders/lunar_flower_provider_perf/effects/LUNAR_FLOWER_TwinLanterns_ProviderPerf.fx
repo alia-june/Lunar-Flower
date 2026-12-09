@@ -749,7 +749,7 @@ LUNAR_FLOWER_TLPPEvaluateFirstComposite(
     float4 reconstructed = LUNAR_FLOWER_TLPPApplyEdgeFill(
         uv, vertical, centerGuide, edgeFillTarget, edgeFillAdded);
     reconstructed = LUNAR_FLOWER_TLPPApplyDepthShaping(uv, reconstructed, centerGuide);
-    float3 source = saturate(tex2Dlod(ReShade::BackBuffer, float4(uv, 0.0, 0.0)).rgb);
+    float3 source = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb);
     float effectiveStrength = 0.0;
     float4 intended = LUNAR_FLOWER_TLPPApplyRenderIntent(
         source,
@@ -924,7 +924,7 @@ CAMERA_OBSCURA_API_TL09CompositeEvidence LUNAR_FLOWER_TLPPEvaluateComposite(
 
 float3 LUNAR_FLOWER_TLPPCachedContribution(float2 uv, out float3 source)
 {
-    source = saturate(tex2Dlod(ReShade::BackBuffer, float4(uv, 0.0, 0.0)).rgb);
+    source = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb);
     float depth = CAMERA_OBSCURA_LoadDepth(uv);
     // BuildSurfaceGuide uses this same center-depth validity rule. Its normal
     // and four neighboring depths are unnecessary for an already shaped field.
@@ -976,7 +976,7 @@ float4 LUNAR_FLOWER_TLPPDisplay_PS(
     float2 uv : TEXCOORD) : SV_Target
 {
     if (LUNAR_FLOWER_TLPPSourceOnly())
-        return float4(saturate(tex2Dlod(ReShade::BackBuffer, float4(uv, 0.0, 0.0)).rgb), 1.0);
+        return float4(saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb), 1.0);
 #if LUNAR_FLOWER_TLPP_CACHE_FIRST_LIGHT
     [branch]
     if ((LUNAR_FLOWER_TwinLanternsProviderPerfView == 0 ||
@@ -1086,6 +1086,16 @@ float4 LUNAR_FLOWER_TLPPDisplay_PS(
 technique LUNAR_FLOWER_TwinLanternsProviderPerf
 < ui_label = "Lunar Flower - Twin Lanterns: Provider Performance"; ui_tooltip = "Provider performance comparison with matched budgets and compile-time selection.\nCompare four cardinal with four diagonal directions at fixed DDA/march sample budgets and equal pixel/depth travel. Mixed uses eight directions and more work.\nProvider diagnostics expose hits, raw donors and weighted signals before reconstruction/strength/fade. Six pixel passes; bounded first-light capture feeds one additional gather. Current-frame screen evidence only; no temporal history."; >
 {
+    pass CaptureFrameInputs
+    {
+        VertexShader = PostProcessVS;
+        PixelShader = FrameInputCapturePS;
+        RenderTarget0 = LFInput_ProviderPerformanceColorTex;
+        RenderTarget1 = LFInput_ProviderPerformanceDepthTex;
+        ClearRenderTargets = true;
+        VertexCount = 3;
+    }
+
     pass TwinLanternTransport
     {
         VertexShader = PostProcessVS;

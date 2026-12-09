@@ -1,12 +1,16 @@
 # Twin Lanterns — No Voxel
 
+**Input-stability update promoted 2026-12-09.** [Download this build](../../downloads/Twin-Lanterns-No-Voxel-Input-Stability.zip).
+See [scope, cost and testing](../FRAME_INPUT_STABILITY.md). Earlier download links
+and validation records below are retained as release history.
+
 A separate full-resolution Twin Lanterns build using screen-space light only.
 Each scheduled direction combines DDA traversal and a parametric march. One to
 four opposing pairs provide two to eight directions. Both providers retain the
 32-step maximum, guarded hit refinement and explicit-LOD sampling.
 
 Voxel lighting, its controls and diagnostic views, the compute pass and the
-3D atlas are removed from this build. Its four passes are transport, horizontal
+3D atlas are removed from this build. Its five passes are fresh input capture, transport, horizontal
 resolve, vertical resolve and composite. Three full-resolution RGBA16F working
 textures remain: approximately 47.5 MiB at 1080p or 84.4 MiB at 1440p, excluding
 ReShade/framework resources. This remains a full-resolution effect; an FPS gain

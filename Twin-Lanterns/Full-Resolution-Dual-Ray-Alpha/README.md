@@ -1,5 +1,9 @@
 # Twin Lanterns: Full Resolution Dual Ray Alpha
 
+**Input-stability update promoted 2026-12-09.** [Download this build](../../downloads/Twin-Lanterns-Full-Resolution-Dual-Ray-Alpha-Input-Stability.zip).
+See [scope, cost and testing](../FRAME_INPUT_STABILITY.md). Earlier download links
+and validation records below are retained as release history.
+
 Full Resolution Dual Ray Alpha is the experimental high-cost Twin Lanterns
 alpha line.
 It keeps the accepted evidence, reconstruction, intent, and bounded-composite
@@ -64,17 +68,18 @@ Technique label:
 Lunar Flower - Twin Lanterns: Full Resolution Dual Ray Alpha
 ```
 
-## Five-Pass Graph
+## Six-Pass Graph
 
-1. **Voxel Build** clears the bounded node atlas and subdivides detected depth,
+1. **Fresh Input Capture** copies color and checked raw depth into owned targets.
+2. **Voxel Build** clears the bounded node atlas and subdivides detected depth,
    coverage or color changes for voxel diagnostics. Normal lighting skips the
    build; transport does not use sparse atlas samples as a rejection mask.
-2. **Transport** casts the selected opposing ray pairs at full resolution. Each
+3. **Transport** casts the selected opposing ray pairs at full resolution. Each
    direction evaluates DDA, parametric march, and the voxel proxy, then merges
    only admitted evidence.
-3. **Horizontal Resolve** reconstructs compatible full-resolution neighbors.
-4. **Vertical Resolve** repeats the evidence-gated resolve on the second axis.
-5. **Composite** applies edge fill and rendering intent, then performs the
+4. **Horizontal Resolve** reconstructs compatible full-resolution neighbors.
+5. **Vertical Resolve** repeats the evidence-gated resolve on the second axis.
+6. **Composite** applies edge fill and rendering intent, then performs the
    unchanged nonnegative channel-room-bounded addition.
 
 No temporal history is retained.

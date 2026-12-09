@@ -639,7 +639,7 @@ LUNAR_FLOWER_TLNVEvaluateComposite(
     float4 reconstructed = LUNAR_FLOWER_TLNVApplyEdgeFill(
         uv, vertical, centerGuide, edgeFillTarget, edgeFillAdded);
     reconstructed = LUNAR_FLOWER_TLNVApplyDepthShaping(uv, reconstructed, centerGuide);
-    float3 source = saturate(tex2D(ReShade::BackBuffer, uv).rgb);
+    float3 source = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb);
     float effectiveStrength = 0.0;
     float4 intended = LUNAR_FLOWER_TLNVApplyRenderIntent(
         source,
@@ -676,7 +676,7 @@ float4 LUNAR_FLOWER_TLNVDisplay_PS(
     float2 uv : TEXCOORD) : SV_Target
 {
     if (LUNAR_FLOWER_TLNVSourceOnly())
-        return float4(saturate(tex2D(ReShade::BackBuffer, uv).rgb), 1.0);
+        return float4(saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb), 1.0);
     if (LUNAR_FLOWER_TwinLanternsNoVoxelView == 14)
     {
         float depth = CAMERA_OBSCURA_LoadDepth(uv);
@@ -725,6 +725,16 @@ float4 LUNAR_FLOWER_TLNVDisplay_PS(
 technique LUNAR_FLOWER_TwinLanternsNoVoxel
 < ui_label = "Lunar Flower - Twin Lanterns: No Voxel"; ui_tooltip = "Full-resolution screen-space indirect light from one to four opposing direction pairs.\nEach direction combines DDA and parametric-march evidence. Depth fade, light softening, fidelity and overdrive remain bounded.\nFour pixel-shader passes; no compute pass, 3D texture, denoiser or temporal history."; >
 {
+    pass CaptureFrameInputs
+    {
+        VertexShader = PostProcessVS;
+        PixelShader = FrameInputCapturePS;
+        RenderTarget0 = LFInput_NoVoxelColorTex;
+        RenderTarget1 = LFInput_NoVoxelDepthTex;
+        ClearRenderTargets = true;
+        VertexCount = 3;
+    }
+
     pass TwinLanternTransport
     {
         VertexShader = PostProcessVS;

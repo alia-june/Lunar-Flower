@@ -33,15 +33,17 @@
       "source": "Twin-Lanterns/No-Voxel/reshade-shaders/Shaders/lunar_flower_no_voxel/api/LUNAR_FLOWER_TwinLanternScreenSurface.fxh",
       "destination": "Twin-Lanterns/Direction-Lab/reshade-shaders/Shaders/lunar_flower_direction_lab/api/LUNAR_FLOWER_TwinLanternScreenSurface.fxh",
       "source_sha256": "9f61fa9d57681ef540a8124532e9b04152b7dbb264b7fa52d2679b47fa88be8d",
-      "destination_sha256": "9f60ddd1a410405ae09c7ae92930e76d0664067c4c1230df7400d40f06ae0daa",
-      "byte_identical": false
+      "destination_sha256": "0c974a5b191a2b58b4427c1d6f04b59ade15a7c882fd1b8e460fe925479319f1",
+      "byte_identical": false,
+      "before_frame_input_patch_sha256": "9f60ddd1a410405ae09c7ae92930e76d0664067c4c1230df7400d40f06ae0daa"
     },
     {
       "source": "Twin-Lanterns/No-Voxel/reshade-shaders/Shaders/lunar_flower_no_voxel/effects/LUNAR_FLOWER_TwinLanterns_NoVoxel.fx",
       "destination": "Twin-Lanterns/Direction-Lab/reshade-shaders/Shaders/lunar_flower_direction_lab/effects/LUNAR_FLOWER_TwinLanterns_DirectionLab.fx",
       "source_sha256": "5847b71ebb75f578ce403a8b89174ec9ad6338eee153956b6da1b3fa4050d44a",
-      "destination_sha256": "8560be3b8b5f7239b230dfaf7cfb086cf9169e4b587de277cce49b87004f1f1c",
-      "byte_identical": false
+      "destination_sha256": "4acdb4b4d3f42a0b6e55994ba6c4474e05cf8b9e2779578fe74c9f24d5b91d6e",
+      "byte_identical": false,
+      "before_frame_input_patch_sha256": "8560be3b8b5f7239b230dfaf7cfb086cf9169e4b587de277cce49b87004f1f1c"
     },
     {
       "source": "Twin-Lanterns/No-Voxel/reshade-shaders/Shaders/lunar_flower_no_voxel/header/CAMERA_OBSCURA_AtomicCommon.fxh",
@@ -61,8 +63,9 @@
       "source": "Twin-Lanterns/No-Voxel/reshade-shaders/Shaders/lunar_flower_no_voxel/header/CAMERA_OBSCURA_EntryCapability.fxh",
       "destination": "Twin-Lanterns/Direction-Lab/reshade-shaders/Shaders/lunar_flower_direction_lab/header/CAMERA_OBSCURA_EntryCapability.fxh",
       "source_sha256": "d2c7a5d0c1040cc8783e76a492f838199bdacc294437b6940f207e8a9a8e885e",
-      "destination_sha256": "d2c7a5d0c1040cc8783e76a492f838199bdacc294437b6940f207e8a9a8e885e",
-      "byte_identical": true
+      "destination_sha256": "e1d088b6f25d8b70606691a624dd554d2b8ade697dcaac128a41c5fa0611a974",
+      "byte_identical": false,
+      "before_frame_input_patch_sha256": "d2c7a5d0c1040cc8783e76a492f838199bdacc294437b6940f207e8a9a8e885e"
     },
     {
       "source": "Twin-Lanterns/No-Voxel/reshade-shaders/Shaders/lunar_flower_no_voxel/header/CAMERA_OBSCURA_EntryTraversal.fxh",
@@ -80,5 +83,6 @@
     "Independent effect, resource, control and install identities"
   ],
   "native_compile_performed": false,
-  "visual_test_performed": false
+  "visual_test_performed": false,
+  "local_patch": "input-stability update promoted 2026-12-09; see ../FRAME_INPUT_STABILITY.md"
 }

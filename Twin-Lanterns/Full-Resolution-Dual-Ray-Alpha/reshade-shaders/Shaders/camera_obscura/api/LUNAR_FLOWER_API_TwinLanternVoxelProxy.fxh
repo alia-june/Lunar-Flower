@@ -65,7 +65,7 @@ bool LUNAR_FLOWER_API_BuildTwinLanternVoxelNode(
     float2 uv = minimumUv + sizeUv * 0.5;
     float centerDepth = CAMERA_OBSCURA_LoadDepth(uv);
     float centerValid = CAMERA_OBSCURA_DepthConfidence(centerDepth);
-    float3 centerColor = saturate(tex2Dlod(ReShade::BackBuffer, float4(uv, 0.0, 0.0)).rgb);
+    float3 centerColor = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb);
     float minimumDepth = centerValid > 0.5 ? centerDepth : 1.0;
     float maximumDepth = centerValid > 0.5 ? centerDepth : 0.0;
     float3 minimumColor = centerValid > 0.5 ? centerColor : float3(1.0, 1.0, 1.0);
@@ -82,7 +82,7 @@ bool LUNAR_FLOWER_API_BuildTwinLanternVoxelNode(
             validCount += valid;
             if (valid > 0.5)
             {
-                float3 color = saturate(tex2Dlod(ReShade::BackBuffer, float4(cornerUv, 0.0, 0.0)).rgb);
+                float3 color = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(cornerUv, 0.0, 0.0)).rgb);
                 minimumDepth = min(minimumDepth, depth);
                 maximumDepth = max(maximumDepth, depth);
                 minimumColor = min(minimumColor, color);
@@ -196,7 +196,7 @@ float4 LUNAR_FLOWER_API_LoadTwinLanternVoxelSurface(float2 uv)
     // Fine surface evidence must remain valid even when those probes miss it.
     float depth = CAMERA_OBSCURA_LoadDepth(uv);
     float valid = CAMERA_OBSCURA_DepthConfidence(depth);
-    float3 color = saturate(tex2Dlod(ReShade::BackBuffer, float4(uv, 0.0, 0.0)).rgb);
+    float3 color = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb);
     return float4(color * valid, valid);
 }
 
@@ -251,7 +251,7 @@ LUNAR_FLOWER_API_TraceTwinLanternVoxelProxyWithReceiver(
             {
                 // Avoid implicit gradients in the varying traversal loop.
                 evidence.radiance_rgb = saturate(tex2Dlod(
-                    ReShade::BackBuffer, float4(requestedUv, 0.0, 0.0)).rgb);
+                    CAMERA_OBSCURA_FrameColorSampler, float4(requestedUv, 0.0, 0.0)).rgb);
                 evidence.evidence = saturate(weight);
                 evidence.hit = 1.0;
                 evidence.normalized_distance = saturate(distancePixels / max(rayLengthPixels, 0.000001));

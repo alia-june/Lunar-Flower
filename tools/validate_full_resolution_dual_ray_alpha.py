@@ -214,13 +214,14 @@ record(
 
 passes = re.findall(r"\bpass\s+(\w+)", effect)
 expected_passes = [
+    "CaptureFrameInputs",
     "TwinLanternVoxelBuild",
     "TwinLanternTransport",
     "TwinLanternResolveHorizontal",
     "TwinLanternResolveVertical",
     "TwinLanternComposite",
 ]
-record("ordered_five_pass_graph", passes == expected_passes, f"pass order={passes}")
+record("ordered_six_pass_graph", passes == expected_passes, f"pass order={passes}")
 
 truth_text = (voxel + "\n" + readme).lower()
 truth_ok = all(

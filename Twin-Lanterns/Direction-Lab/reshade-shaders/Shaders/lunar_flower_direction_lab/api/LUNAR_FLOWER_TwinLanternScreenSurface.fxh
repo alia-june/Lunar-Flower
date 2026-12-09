@@ -141,7 +141,7 @@ float4 LUNAR_FLOWER_TLDLSampleScreenDonor(
             float weight = saturate(hit.confidence) * donor.depth_confidence *
                 compatibility * distanceWeight;
             // Explicit base LOD: this call is reachable from varying ray loops.
-            float3 color = tex2Dlod(ReShade::BackBuffer, float4(hit.uv, 0.0, 0.0)).rgb;
+            float3 color = tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(hit.uv, 0.0, 0.0)).rgb;
             sampleValue = float4(saturate(color), weight);
         }
     }

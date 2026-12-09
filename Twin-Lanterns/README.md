@@ -22,16 +22,25 @@ The owner reports a preference for preset 04 with good performance in Phantom
 Brigade. Native driver compilation and controlled GPU timings are not archived;
 see the [validation record](Cracked-Crystal/VALIDATION.json).
 
-## Other builds
+## Promoted family — 2026-12-09
 
-- **Kriegsspinne RBC1:** [download](../downloads/Kriegsspinne-Reference-Build-Candidate-1.zip)
-  and [reference comparison guide](Provider-Performance/README.md).
-- **Crystal Spider - Beta + Fog Guard V2:** [download](https://raw.githubusercontent.com/alia-june/Lunar-Flower/main/downloads/Crystal-Spider-Beta.zip)
-  and [bundle setup](../docs/CRYSTAL_SPIDER_BUNDLE.md).
-- **Fixed baseline and fidelity candidate:** [Stable 1.4](Stable-1.4/)
-  and [Fidelity Overdrive](Fidelity-Overdrive/).
-- **Earlier experiments:** [No Voxel](No-Voxel/), [Direction Lab](Direction-Lab/),
-  [Bounce Lab](Bounce-Lab/) and [Full Resolution Dual Ray Alpha](Full-Resolution-Dual-Ray-Alpha/).
+The eight runnable builds now use fresh captured inputs and reject invalid depth.
+[Scope, extra pass and resource cost](FRAME_INPUT_STABILITY.md).
+
+| Build | Promoted download |
+| --- | --- |
+| Bounce-Lab | [ZIP](../downloads/Twin-Lanterns-Bounce-Lab-Input-Stability.zip) |
+| Cracked-Crystal | [ZIP](../downloads/Twin-Lanterns-Cracked-Crystal-Input-Stability.zip) |
+| Direction-Lab | [ZIP](../downloads/Twin-Lanterns-Direction-Lab-Input-Stability.zip) |
+| Fidelity-Overdrive | [ZIP](../downloads/Twin-Lanterns-Fidelity-Overdrive-Input-Stability.zip) |
+| Full-Resolution-Dual-Ray-Alpha | [ZIP](../downloads/Twin-Lanterns-Full-Resolution-Dual-Ray-Alpha-Input-Stability.zip) |
+| No-Voxel | [ZIP](../downloads/Twin-Lanterns-No-Voxel-Input-Stability.zip) |
+| Provider-Performance | [ZIP](../downloads/Twin-Lanterns-Provider-Performance-Input-Stability.zip) |
+| Stable-1.4 | [ZIP](../downloads/Twin-Lanterns-Stable-1.4-Input-Stability.zip) |
+
+[Download the family collection](../downloads/Twin-Lanterns-Family-Input-Stability.zip)
+· [Historical packages](../downloads/README.md#historical-packages).
+
 
 [Lazara](https://github.com/dastardlyrat/Lazara-Reshade-Revival-Package)
 · [Fog- and light-aware shading](../docs/FOG_AND_LIGHT_AWARE_SHADING.md)

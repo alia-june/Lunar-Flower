@@ -569,7 +569,7 @@ CAMERA_OBSCURA_TL09EvaluateComposite(
     float4 vertical = CAMERA_OBSCURA_TL09DepthAwareUpsample(uv);
     float4 reconstructed = CAMERA_OBSCURA_TL09ApplyEdgeFill(
         uv, vertical, edgeFillTarget, edgeFillAdded);
-    float3 source = saturate(tex2D(ReShade::BackBuffer, uv).rgb);
+    float3 source = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb);
     float effectiveStrength = 0.0;
     float4 intended = CAMERA_OBSCURA_TL09ApplyRenderIntent(
         source,
@@ -643,6 +643,16 @@ float4 CAMERA_OBSCURA_TL09Display_PS(
 technique LUNAR_FLOWER_TwinLanternsFidelityOverdrive
 < ui_label = "Lunar Flower - Twin Lanterns: Fidelity Overdrive"; ui_tooltip = "Screen-space indirect light reconstructed from four cardinal transport directions.\nSurface evidence controls depth-aware reconstruction; independent fidelity and overdrive intent remain inside a bounded source-preserving composite.\nNo denoiser or temporal history is included."; >
 {
+    pass CaptureFrameInputs
+    {
+        VertexShader = PostProcessVS;
+        PixelShader = FrameInputCapturePS;
+        RenderTarget0 = LFInput_FidelityOverdriveColorTex;
+        RenderTarget1 = LFInput_FidelityOverdriveDepthTex;
+        ClearRenderTargets = true;
+        VertexCount = 3;
+    }
+
     pass TwinLanternTransport
     {
         VertexShader = PostProcessVS;

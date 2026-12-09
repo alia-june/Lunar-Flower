@@ -32,7 +32,6 @@ def effect_cpp():
     source='\n'.join(f'{kind} {PREFIX}{name}={value};' for name,(kind,value) in uniforms.items())+'\n'
     source+=r'''
 int LUNAR_FLOWER_TLFRRawSampler=1,LUNAR_FLOWER_TLFRResolveHSampler=2,LUNAR_FLOWER_TLFRResolveVSampler=3;
-int imageReads=0;
 float4 tex2D(int sampler,float2 uv){
  ++imageReads;
  if(sampler==ReShade::BackBuffer)return float4(CAMERA_OBSCURA_LoadColor(uv),1);
@@ -174,7 +173,7 @@ int main(){
    check(depthSamples==0&&imageReads==0,"source-only working passes sampled depth/fields");
    auto source=LUNAR_FLOWER_TLFRDisplay_PS(position,uv);
    check(close(source.rgb(),float3(.6f,.4f,.2f))&&source.a==1,"source-only display changed source RGB");
-   check(depthSamples==0&&imageReads==1,"source-only display did more than one source read");
+   check(depthSamples==0&&imageReads==0&&colorSamples==1,"source-only display did more than one source read");
   }
   for(int view=14;view<=16;++view){
    LUNAR_FLOWER_TwinLanternsFullResolutionDualRayAlphaView=view;

@@ -87,7 +87,7 @@ int main(){try{
     LUNAR_FLOWER_TLNVResolveV_PS(position,uv).a==0,"inactive resolve produced evidence");
   check(depthSamples==0&&imageReads==0,"inactive working passes sampled inputs");
   auto final=LUNAR_FLOWER_TLNVDisplay_PS(position,uv);
-  check(close(final.rgb(),float3(.6f,.4f,.2f))&&imageReads==1&&depthSamples==0,"inactive output not source-only");
+  check(close(final.rgb(),float3(.6f,.4f,.2f))&&imageReads==0&&colorSamples==1&&depthSamples==0,"inactive output not source-only");
  }
  LUNAR_FLOWER_TwinLanternsNoVoxelEnabled=true;
  LUNAR_FLOWER_TwinLanternsNoVoxelStrength=.272f;
@@ -127,7 +127,7 @@ int main(){try{
 class NoVoxelTests(unittest.TestCase):
     def test_source_resources_defaults_and_independent_identity(self):
         payload = validate_source()
-        self.assertEqual(len(payload), 10)
+        self.assertEqual(len(payload), 11)
         text = payload[EFFECT].decode()
         self.assertEqual(len(re.findall(r'^texture2D\s', text, re.M)), 3)
         self.assertEqual(len(re.search(r'ui_items = "([^"]+)"', text)[1].split('\\0')) - 1, 15)
@@ -135,17 +135,17 @@ class NoVoxelTests(unittest.TestCase):
         old = {str(p): p.read_bytes() for p in original.rglob('*') if p.is_file()}
         self.assertFalse(texture_names(payload) & texture_names(old))
         for p in SHADERS.rglob('*.fxh'):
-            if p.name != 'LUNAR_FLOWER_TwinLanternScreenSurface.fxh':
+            if p.name not in {'LUNAR_FLOWER_TwinLanternScreenSurface.fxh', 'CAMERA_OBSCURA_FrameInput.fxh'}:
                 self.assertEqual(p.read_bytes(), (original / p.relative_to(SHADERS)).read_bytes())
 
     def test_detects_implicit_gradient_reintroduced_in_screen_loop(self):
         texts = sources(SHADERS)
         helper = next(n for n in texts if n.endswith('LUNAR_FLOWER_TwinLanternScreenSurface.fxh'))
         texts[helper] = texts[helper].replace(
-            'tex2Dlod(ReShade::BackBuffer, float4(hit.uv, 0.0, 0.0)).rgb',
-            'CAMERA_OBSCURA_LoadColor(hit.uv)')
+            'tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(hit.uv, 0.0, 0.0)).rgb',
+            'tex2D(CAMERA_OBSCURA_FrameColorSampler, hit.uv).rgb')
         failures = audit(texts, entrypoints=('LUNAR_FLOWER_TLNVRaw_PS',))
-        self.assertTrue(any('CAMERA_OBSCURA_LoadColor -> tex2D' in f for f in failures), failures)
+        self.assertTrue(any('SampleScreenDonor -> tex2D' in f for f in failures), failures)
 
     @unittest.skipUnless(shutil.which('c++'), 'requires C++17 CPU fixture compiler')
     def test_actual_shader_against_alpha_with_voxel_disabled(self):

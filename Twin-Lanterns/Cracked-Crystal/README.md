@@ -1,5 +1,9 @@
 # Twin Lantern — Cracked Crystal
 
+**Input-stability update promoted 2026-12-09.** [Download this build](../../downloads/Twin-Lanterns-Cracked-Crystal-Input-Stability.zip).
+See [scope, cost and testing](../FRAME_INPUT_STABILITY.md). Earlier download links
+and validation records below are retained as release history.
+
 The default Twin Lanterns build: the owner-preferred preset 04 configuration,
 with **Indirect Light Strength 2.0**. It uses three fixed primary spokes,
 linear depth admission, cached donor normals and two opposing cached-light taps.
@@ -30,7 +34,7 @@ capture/persistence, resolution and scaling. Preserve preset-local
 
 The first stage schedules 96 primary depth samples per pixel. The second stage
 uses two gated taps from this frame's bounded first-light field; it launches no
-secondary ray marches. Six RGBA16F working fields and seven passes are retained.
+secondary ray marches. Six RGBA16F lighting fields plus two owned input textures use eight passes.
 The intended 3 → 2 → 1 design currently implements 3 → 2. There is no third
 stage, animated spoke cycling or temporal history. See `DESIGN.md`.
 

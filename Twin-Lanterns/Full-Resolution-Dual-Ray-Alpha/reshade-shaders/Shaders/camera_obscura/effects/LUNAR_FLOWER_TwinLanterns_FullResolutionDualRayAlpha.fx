@@ -677,7 +677,7 @@ LUNAR_FLOWER_TLFREvaluateComposite(
     float4 reconstructed = LUNAR_FLOWER_TLFRApplyEdgeFill(
         uv, vertical, centerGuide, edgeFillTarget, edgeFillAdded);
     reconstructed = LUNAR_FLOWER_TLFRApplyDepthShaping(uv, reconstructed, centerGuide);
-    float3 source = saturate(tex2D(ReShade::BackBuffer, uv).rgb);
+    float3 source = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb);
     float effectiveStrength = 0.0;
     float4 intended = LUNAR_FLOWER_TLFRApplyRenderIntent(
         source,
@@ -714,7 +714,7 @@ float4 LUNAR_FLOWER_TLFRDisplay_PS(
     float2 uv : TEXCOORD) : SV_Target
 {
     if (LUNAR_FLOWER_TLFRSourceOnly())
-        return float4(saturate(tex2D(ReShade::BackBuffer, uv).rgb), 1.0);
+        return float4(saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb), 1.0);
     if (LUNAR_FLOWER_TwinLanternsFullResolutionDualRayAlphaView == 17)
     {
         float depth = CAMERA_OBSCURA_LoadDepth(uv);
@@ -769,6 +769,16 @@ float4 LUNAR_FLOWER_TLFRDisplay_PS(
 technique LUNAR_FLOWER_TwinLanternsFullResolutionDualRayAlpha
 < ui_label = "Lunar Flower - Twin Lanterns: Full Resolution Dual Ray Alpha"; ui_tooltip = "Full-resolution indirect light from one to four opposing ray pairs plus a current-frame view-frustum voxel-radiance proxy.\nThe proxy contains camera-visible depth evidence only; fidelity and overdrive remain inside the bounded source-preserving composite.\nRequires ReShade compute and 3D storage support; no denoiser or temporal history is included."; >
 {
+    pass CaptureFrameInputs
+    {
+        VertexShader = PostProcessVS;
+        PixelShader = FrameInputCapturePS;
+        RenderTarget0 = LFInput_FullResolutionDualRayAlphaColorTex;
+        RenderTarget1 = LFInput_FullResolutionDualRayAlphaDepthTex;
+        ClearRenderTargets = true;
+        VertexCount = 3;
+    }
+
     pass TwinLanternVoxelBuild
     {
         ComputeShader = LUNAR_FLOWER_TLFRBuildVoxelProxyCS<8, 8, 1>;

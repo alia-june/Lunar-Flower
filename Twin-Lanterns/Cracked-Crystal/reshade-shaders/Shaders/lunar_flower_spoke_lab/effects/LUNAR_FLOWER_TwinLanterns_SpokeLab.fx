@@ -809,7 +809,7 @@ LUNAR_FLOWER_TLSLEvaluateFirstComposite(
     float4 reconstructed = LUNAR_FLOWER_TLSLApplyEdgeFill(
         uv, vertical, centerGuide, edgeFillTarget, edgeFillAdded);
     reconstructed = LUNAR_FLOWER_TLSLApplyDepthShaping(uv, reconstructed, centerGuide);
-    float3 source = saturate(tex2Dlod(ReShade::BackBuffer, float4(uv, 0.0, 0.0)).rgb);
+    float3 source = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb);
     float effectiveStrength = 0.0;
     float4 intended = LUNAR_FLOWER_TLSLApplyRenderIntent(
         source,
@@ -1007,7 +1007,7 @@ CAMERA_OBSCURA_API_TL09CompositeEvidence LUNAR_FLOWER_TLSLEvaluateComposite(
 
 float3 LUNAR_FLOWER_TLSLCachedContribution(float2 uv, out float3 source)
 {
-    source = saturate(tex2Dlod(ReShade::BackBuffer, float4(uv, 0.0, 0.0)).rgb);
+    source = saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb);
     float depth = CAMERA_OBSCURA_LoadDepth(uv);
     // BuildSurfaceGuide uses this same center-depth validity rule. Its normal
     // and four neighboring depths are unnecessary for an already shaped field.
@@ -1059,7 +1059,7 @@ float4 LUNAR_FLOWER_TLSLDisplay_PS(
     float2 uv : TEXCOORD) : SV_Target
 {
     if (LUNAR_FLOWER_TLSLSourceOnly())
-        return float4(saturate(tex2Dlod(ReShade::BackBuffer, float4(uv, 0.0, 0.0)).rgb), 1.0);
+        return float4(saturate(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0)).rgb), 1.0);
 #if LUNAR_FLOWER_TLSL_CACHE_FIRST_LIGHT
     [branch]
     if ((LUNAR_FLOWER_TwinLanternsSpokeLabView == 0 ||
@@ -1167,8 +1167,18 @@ float4 LUNAR_FLOWER_TLSLDisplay_PS(
 }
 
 technique LUNAR_FLOWER_TwinLanternsSpokeLab
-< ui_label = "Lunar Flower - Twin Lanterns: Spoke Lab 2"; ui_tooltip = "Three fixed primary spokes, linear/cubic admission comparisons, and an optional two-tap opposing cached-light gather. Uses current-frame fields only. No third stage or temporal history is implemented. Six working fields and seven passes with the normal cache."; >
+< ui_label = "Lunar Flower - Twin Lanterns: Spoke Lab 2"; ui_tooltip = "Three fixed primary spokes, linear/cubic admission comparisons, and an optional two-tap opposing cached-light gather. Uses current-frame fields only. No third stage or temporal history is implemented. Six lighting fields plus two input textures; eight passes with the normal cache."; >
 {
+    pass CaptureFrameInputs
+    {
+        VertexShader = PostProcessVS;
+        PixelShader = FrameInputCapturePS;
+        RenderTarget0 = LFInput_CrackedCrystalColorTex;
+        RenderTarget1 = LFInput_CrackedCrystalDepthTex;
+        ClearRenderTargets = true;
+        VertexCount = 3;
+    }
+
 #if LUNAR_FLOWER_TLSL_CACHE_DONOR_NORMALS
     pass TwinLanternDonorNormals
     {

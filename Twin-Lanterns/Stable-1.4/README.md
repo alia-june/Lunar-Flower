@@ -1,5 +1,9 @@
 # Twin Lanterns Stable 1.4
 
+**Input-stability update promoted 2026-12-09.** [Download this build](../../downloads/Twin-Lanterns-Stable-1.4-Input-Stability.zip).
+See [scope, cost and testing](../FRAME_INPUT_STABILITY.md). Earlier download links
+and validation records below are retained as release history.
+
 Stable 1.4 is the user-designated fixed Twin Lanterns baseline. This directory
 preserves its shader implementation and Camera Obscura public identifiers so
 existing ReShade presets can continue to address the same technique and

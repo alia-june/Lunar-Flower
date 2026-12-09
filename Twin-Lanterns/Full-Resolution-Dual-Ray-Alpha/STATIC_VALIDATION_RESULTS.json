@@ -2,9 +2,9 @@
   "status": "public alpha; static structural validation only; full ReShade compile and live acceptance pending",
   "passed": 23,
   "failed": 0,
-  "effect_sha256": "1B45E4D87B60605D6E5EE93A61C79383201673FB97471BAD8E9748B26310D556",
-  "voxel_api_sha256": "EDC2D51C534542D23CFFF9E7B9EAB7163274130A435DFAF48AF524DA58ADEF7A",
-  "screen_surface_sha256": "FB154B4407AFEAA2D6E9E868576EEBF3E0B109ACC92A7783C363B7FA176FFB98",
+  "effect_sha256": "19B4B341946035BF6E584D9A14362FB50CB23EB75D42C4F5F465452D1C48B5D7",
+  "voxel_api_sha256": "5ED48060EE637D136294FA4F05A0343DB56568DA76EDDBAAEB51DCEBFFC8EBDB",
+  "screen_surface_sha256": "7ED98A31645D1A813B5C5EB78512268CD050A4169268D5020585914748967FB3",
   "checks": [
     {
       "name": "candidate_surface_complete",
@@ -92,9 +92,9 @@
       "detail": "four existing depth/normal/coverage-gated ResolveV taps soften premultiplied light without a new texture/pass"
     },
     {
-      "name": "ordered_five_pass_graph",
+      "name": "ordered_six_pass_graph",
       "passed": true,
-      "detail": "pass order=['TwinLanternVoxelBuild', 'TwinLanternTransport', 'TwinLanternResolveHorizontal', 'TwinLanternResolveVertical', 'TwinLanternComposite']"
+      "detail": "pass order=['CaptureFrameInputs', 'TwinLanternVoxelBuild', 'TwinLanternTransport', 'TwinLanternResolveHorizontal', 'TwinLanternResolveVertical', 'TwinLanternComposite']"
     },
     {
       "name": "voxel_truth_boundary",

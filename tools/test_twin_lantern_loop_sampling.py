@@ -16,22 +16,22 @@ class LoopSamplingTests(unittest.TestCase):
     def test_indirect_screen_gradient_regression_is_detected(self):
         texts = sources()
         name = next(n for n in texts if n.endswith('LUNAR_FLOWER_TwinLanternScreenSurface.fxh'))
-        safe = 'tex2Dlod(ReShade::BackBuffer, float4(hit.uv, 0.0, 0.0)).rgb'
+        safe = 'tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(hit.uv, 0.0, 0.0)).rgb'
         self.assertIn(safe, texts[name])
-        texts[name] = texts[name].replace(safe, 'CAMERA_OBSCURA_LoadColor(hit.uv)')
+        texts[name] = texts[name].replace(safe, 'tex2D(CAMERA_OBSCURA_FrameColorSampler, hit.uv).rgb')
         failures = audit(texts)
-        self.assertTrue(any('SampleScreenDonor -> CAMERA_OBSCURA_LoadColor -> tex2D' in x for x in failures), failures)
+        self.assertTrue(any('SampleScreenDonor -> tex2D' in x for x in failures), failures)
 
     def test_indirect_voxel_gradient_regression_is_detected(self):
         texts = sources()
         name = next(n for n in texts if n.endswith('LUNAR_FLOWER_API_TwinLanternVoxelProxy.fxh'))
         texts[name], count = re.subn(
-            r'tex2Dlod\(\s*ReShade::BackBuffer,\s*float4\(requestedUv, 0\.0, 0\.0\)\)\.rgb',
-            'CAMERA_OBSCURA_LoadColor(requestedUv)', texts[name],
+            r'tex2Dlod\(\s*CAMERA_OBSCURA_FrameColorSampler,\s*float4\(requestedUv, 0\.0, 0\.0\)\)\.rgb',
+            'tex2D(CAMERA_OBSCURA_FrameColorSampler, requestedUv).rgb', texts[name],
         )
         self.assertEqual(1, count)
         failures = audit(texts)
-        self.assertTrue(any('TraceTwinLanternVoxelProxyWithReceiver -> CAMERA_OBSCURA_LoadColor -> tex2D' in x for x in failures), failures)
+        self.assertTrue(any('TraceTwinLanternVoxelProxyWithReceiver -> tex2D' in x for x in failures), failures)
 
     def test_package_refuses_an_unsafe_loop_call_graph(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -40,8 +40,8 @@ class LoopSamplingTests(unittest.TestCase):
             shutil.copytree(SHADERS, shaders)
             helper = shaders / 'api/LUNAR_FLOWER_TwinLanternScreenSurface.fxh'
             helper.write_text(helper.read_text().replace(
-                'tex2Dlod(ReShade::BackBuffer, float4(hit.uv, 0.0, 0.0)).rgb',
-                'CAMERA_OBSCURA_LoadColor(hit.uv)',
+                'tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(hit.uv, 0.0, 0.0)).rgb',
+                'tex2D(CAMERA_OBSCURA_FrameColorSampler, hit.uv).rgb',
             ))
             output = Path(temp) / 'unsafe.zip'
             with patch.object(package, 'BUILD', build), self.assertRaisesRegex(ValueError, 'Implicit-gradient'):
