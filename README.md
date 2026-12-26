@@ -18,15 +18,16 @@ The signature Lunar Flower lighting effect. Cracked Crystal gathers visible scen
 
 ### Luminal Ray AO
 
-A new approach to ambient occlusion: the brightness observed along a single adaptive primary ray determines the highlight-to-shadow fade. Rather than adding bounce light, Luminal Ray AO describes shading in relation to visible illumination.
+A provisional **first-pass directional obscurance shader and illumination diagnostic instrument**. A single adaptive primary ray observes apparent illumination and determines the highlight-to-shadow fade. Rather than adding bounce light, Luminal Ray AO describes shading in relation to visible illumination and exposes the evidence behind it.
 
-- Direction-aware ray shading, with no spokes or secondary bounces.
+- First-pass ray shading, with no spokes or secondary bounces.
+- Diagnostic views for geometric obstruction, apparent illumination, ray heading and shadow distribution.
 - Clay Maquette mode for studying form without the original surface colors.
 - One Overall Strength control, starting at 30%.
 
-**[Download Luminal Ray AO v0.2.4](https://raw.githubusercontent.com/alia-june/Lunar-Flower/5273117e6f5ef0b49fc5528d7c6028dcae25a30e/downloads/provisional/Luminal-Ray-AO-v0.2.4-provisional.zip)** · [Installation and controls](https://github.com/alia-june/Lunar-Flower/blob/5273117e6f5ef0b49fc5528d7c6028dcae25a30e/Twin-Lanterns/Luminal-Ray-AO/README.md) · [Checksum](https://github.com/alia-june/Lunar-Flower/blob/5273117e6f5ef0b49fc5528d7c6028dcae25a30e/downloads/provisional/Luminal-Ray-AO-v0.2.4-provisional.zip.sha256) · [Development branch](https://github.com/alia-june/Lunar-Flower/tree/experiment/luminal-ray-ao-v0.2.4)
+**[Download Luminal Ray AO v0.2.4](https://raw.githubusercontent.com/alia-june/Lunar-Flower/5273117e6f5ef0b49fc5528d7c6028dcae25a30e/downloads/provisional/Luminal-Ray-AO-v0.2.4-provisional.zip)** · [Installation and controls](https://github.com/alia-june/Lunar-Flower/blob/experiment/luminal-ray-ao-v0.2.4/Twin-Lanterns/Luminal-Ray-AO/README.md) · [Checksum](https://github.com/alia-june/Lunar-Flower/blob/5273117e6f5ef0b49fc5528d7c6028dcae25a30e/downloads/provisional/Luminal-Ray-AO-v0.2.4-provisional.zip.sha256) · [Development branch](https://github.com/alia-june/Lunar-Flower/tree/experiment/luminal-ray-ao-v0.2.4)
 
-*Provisional public development candidate. CPU and source checks passed; native ReShade compilation and in-game acceptance remain open.*
+*Provisional public development candidate. Angular concordance is reserved for evidence-led research; no physical relationship between the direction views is asserted. CPU and source checks passed; native ReShade compilation and in-game acceptance remain open.*
 
 ### Stable 1.4
 
