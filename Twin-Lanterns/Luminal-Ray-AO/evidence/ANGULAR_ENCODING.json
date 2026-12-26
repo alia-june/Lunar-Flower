@@ -1,0 +1,7 @@
+{
+  "status": "PASS_NUMERICAL_ENCODING_ONLY",
+  "angular_samples": 36000,
+  "max_half_float_vector_roundtrip_error_deg": 0.019111171807794966,
+  "max_hypothetical_linear_RGB8_roundtrip_error_deg": 0.3070597392982549,
+  "gpu_color_space_or_visual_accuracy": "NOT_ESTABLISHED"
+}

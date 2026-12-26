@@ -1,0 +1,15 @@
+{
+  "status": "PASS_EXACT_SOURCE_REDUCTION",
+  "previous": "v0.2.5",
+  "removing_only_new_diagnostic_modes_reproduces_previous_effect_exactly": true,
+  "math_extension_only": true,
+  "headers_and_presets_byte_identical": true,
+  "additional_normal_render_probes": 0,
+  "probe_budget_diagnostic_24_27": {
+    "receiver_depth": 1,
+    "axial": 4,
+    "corner": 4,
+    "march_samples": 0
+  },
+  "concordance": "RESERVED"
+}

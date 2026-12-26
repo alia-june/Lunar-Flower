@@ -1,0 +1,34 @@
+{
+  "upstream": "alia-june/Lunar-Flower",
+  "commit": "6cc82b44c5b89c215fa8a055c0180eef90f57843",
+  "published_candidate_commit": "5273117e6f5ef0b49fc5528d7c6028dcae25a30e",
+  "local_previous": "Luminal-Ray-AO-v0.2.5",
+  "local_previous_archive_sha256": "c33f58bb1b8ebde6c702b3c8d558447b2d253b7e4287df684aebddc725f25403",
+  "files": [
+    {
+      "path": "reshade-shaders/Shaders/lunar_flower_luminal_ray_ao/api/LUNAR_FLOWER_LuminalRayMath.fxh",
+      "sha256": "ccb23baca094cc1ccc16fbf29d12f219215bff815fb6be1d04e2707e5ee49324",
+      "previous_sha256": "321483266ae52d7816f48050cbfb4c885e4244dce88d90d5e4f1a4c2f9a797f9"
+    },
+    {
+      "path": "reshade-shaders/Shaders/lunar_flower_luminal_ray_ao/effects/LUNAR_FLOWER_LuminalRayAO.fx",
+      "sha256": "1a0d86395cad3108c8b4cfac7703e9734ded594fa225c1825189ac729235deba",
+      "previous_sha256": "aeb3915a325c2000cb1ccdf8870c6c7dd43a6d070bfc5047d78ffadc4f7d3f3e"
+    },
+    {
+      "path": "reshade-shaders/Shaders/lunar_flower_luminal_ray_ao/header/CAMERA_OBSCURA_AtomicCommon.fxh",
+      "sha256": "caa8e32ba3f84262a605f63b5a24c2758c882d39efd9126bc87fedcc8d9b66e0",
+      "previous_sha256": "caa8e32ba3f84262a605f63b5a24c2758c882d39efd9126bc87fedcc8d9b66e0"
+    },
+    {
+      "path": "reshade-shaders/Shaders/lunar_flower_luminal_ray_ao/header/CAMERA_OBSCURA_EntryCapability.fxh",
+      "sha256": "e1d088b6f25d8b70606691a624dd554d2b8ade697dcaac128a41c5fa0611a974",
+      "previous_sha256": "e1d088b6f25d8b70606691a624dd554d2b8ade697dcaac128a41c5fa0611a974"
+    },
+    {
+      "path": "reshade-shaders/Shaders/lunar_flower_luminal_ray_ao/header/CAMERA_OBSCURA_FrameInput.fxh",
+      "sha256": "862937fab3721a27ba683bd34dcaa983e601616b11a2ed0938d22f57cae1d619",
+      "previous_sha256": "862937fab3721a27ba683bd34dcaa983e601616b11a2ed0938d22f57cae1d619"
+    }
+  ]
+}

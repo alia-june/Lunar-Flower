@@ -1,0 +1,16 @@
+{
+  "version": "0.2.6",
+  "status": "PROVISIONAL_PUBLIC_DEVELOPMENT",
+  "production_promoted": false,
+  "branch": "experiment/luminal-ray-ao-v0.2.6",
+  "base_commit": "2731165b5f13fa3f933dd5e9439d45b50b8d4266",
+  "previous_public_candidate_commit": "5273117e6f5ef0b49fc5528d7c6028dcae25a30e",
+  "source_candidate_archive_sha256": "02adae4501ee6f52c5a44cc3d9f28dc899a3cfd403a133e2e248da7ff272ced8",
+  "shader_presets_tests_evidence_bytes_unchanged": true,
+  "concordance": "RESERVED",
+  "native_fx_compile": "NOT_RUN",
+  "game_visual_acceptance": "NOT_RUN",
+  "gpu_timing": "NOT_RUN",
+  "cpu_assertions": 167450,
+  "mutations_detected": 23
+}
