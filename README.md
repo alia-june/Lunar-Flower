@@ -21,15 +21,16 @@ The signature Lunar Flower lighting effect. Cracked Crystal gathers visible scen
 A provisional **first-pass directional obscurance shader and illumination diagnostic instrument**. A single adaptive primary ray observes apparent illumination and determines the highlight-to-shadow fade. Rather than adding bounce light, Luminal Ray AO describes shading in relation to visible illumination and exposes the evidence behind it.
 
 - First-pass ray shading, with no spokes or secondary bounces.
-- Diagnostic views for geometric obstruction, apparent illumination, ray heading and shadow distribution.
-- Clay Maquette mode for studying form without the original surface colors.
+- Optional **Scene Aware** mode protects relative shadows and highlights, emphasizing intermediate tones (off by default).
+- Diagnostic views for ray evidence, angular and concordance studies, and current-frame tonal guidance.
+- Clay Maquette mode for studying form without original surface colors.
 - One Overall Strength control, starting at 30%.
 
-**[Download Luminal Ray AO v0.2.6](https://raw.githubusercontent.com/alia-june/Lunar-Flower/eed7a1f636e25ae371fe64d841fba9d27119a449/downloads/provisional/Luminal-Ray-AO-v0.2.6-provisional.zip)** · [Installation and controls](https://github.com/alia-june/Lunar-Flower/blob/eed7a1f636e25ae371fe64d841fba9d27119a449/Twin-Lanterns/Luminal-Ray-AO/README.md) · [Angular accuracy study](https://github.com/alia-june/Lunar-Flower/blob/eed7a1f636e25ae371fe64d841fba9d27119a449/Twin-Lanterns/Luminal-Ray-AO/EDGE-ACCURACY.md) · [Checksum](https://github.com/alia-june/Lunar-Flower/blob/eed7a1f636e25ae371fe64d841fba9d27119a449/downloads/provisional/Luminal-Ray-AO-v0.2.6-provisional.zip.sha256) · [Development branch](https://github.com/alia-june/Lunar-Flower/tree/experiment/luminal-ray-ao-v0.2.6) · [v0.2.4 rollback](https://github.com/alia-june/Lunar-Flower/tree/experiment/luminal-ray-ao-v0.2.4)
+**[Download Luminal Ray AO v0.2.9](https://raw.githubusercontent.com/alia-june/Lunar-Flower/885fbc628a4a9b680728d7c2cafa42ac014806ca/downloads/provisional/Luminal-Ray-AO-v0.2.9-provisional.zip)** · [Installation and controls](https://github.com/alia-june/Lunar-Flower/blob/885fbc628a4a9b680728d7c2cafa42ac014806ca/Twin-Lanterns/Luminal-Ray-AO/README.md) · [Scene Aware guide](https://github.com/alia-june/Lunar-Flower/blob/885fbc628a4a9b680728d7c2cafa42ac014806ca/Twin-Lanterns/Luminal-Ray-AO/SCENE-AWARE.md) · [Checksum](https://github.com/alia-june/Lunar-Flower/blob/885fbc628a4a9b680728d7c2cafa42ac014806ca/downloads/provisional/Luminal-Ray-AO-v0.2.9-provisional.zip.sha256) · [Publication record](https://github.com/alia-june/Lunar-Flower/blob/885fbc628a4a9b680728d7c2cafa42ac014806ca/Twin-Lanterns/Luminal-Ray-AO/PUBLICATION.json) · [Development branch](https://github.com/alia-june/Lunar-Flower/tree/experiment/luminal-ray-ao-v0.2.9) · [v0.2.6 rollback](https://github.com/alia-june/Lunar-Flower/tree/experiment/luminal-ray-ao-v0.2.6)
 
-The v0.2.6 angular diagnostics compare independent local depth and luminance headings on hard and soft boundaries. Typical matched synthetic angular error improved, but worst-case hard-edge error remains 44.75°. Extra local corner taps run only in diagnostic mode; ordinary shading is unchanged.
+Scene Aware uses a shared sampled current-frame luminance reference to modulate only applied shading; raw ray evidence and fade are unchanged. It is not an existing-AO detector. With the toggle off, the archived extracted-CPU comparison preserved 22,200 inherited records; 4,736 toggle-isolation cases preserved the original raw payload. During publication the extracted-CPU/static validation reran successfully (368,668 assertions). The archive records 44 detected mutations. Archive documentation retains its prepublication wording.
 
-*Provisional public development candidate. Angular concordance is reserved for evidence-led research; no physical relationship between the direction views is asserted. CPU and source checks passed; native ReShade compilation and in-game acceptance remain open.*
+*Provisional public research prototype, not a production promotion. Native ReShade compilation, GPU timing, and in-game visual acceptance remain open.*
 
 ### Stable 1.4
 
