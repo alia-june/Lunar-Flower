@@ -1,6 +1,6 @@
 # Luminal Ray AO — angular definition and evidence, v0.2.5
 
-The v0.2.5 local study is retained in this provisional public v0.2.6 candidate. Concordance reserved.
+Local candidate. Concordance reserved.
 
 ## 1. Distinguish three quantities
 

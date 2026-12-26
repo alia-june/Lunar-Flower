@@ -2,13 +2,35 @@
 """Fail-closed mutation checks of selected output-path invariants."""
 from pathlib import Path
 import json, shutil, subprocess, tempfile
+from concurrent.futures import ThreadPoolExecutor
 ROOT=Path(__file__).resolve().parents[1]
 MODULE=Path('reshade-shaders/Shaders/lunar_flower_luminal_ray_ao')
 MATH=MODULE/'api/LUNAR_FLOWER_LuminalRayMath.fxh'
 FX=MODULE/'effects/LUNAR_FLOWER_LuminalRayAO.fx'
 mutations=[
+ ('ignore_scene_toggle_reference',FX,'bool apply = LuminalRayAO_SceneAware && LuminalRayAO_Enabled','bool apply = LuminalRayAO_Enabled','scene-aware off skips reference and lookup'),
+ ('use_absolute_receiver_tone',MATH,'return saturate((receiverLight - reference.x) / span);','return saturate(receiverLight);','relative tonal guidance affine invariant'),
+ ('remove_tonal_end_protection',MATH,'return saturate(4.0 * position * (1.0 - position)) * rangeSupport;','return rangeSupport;','relative highlight and shadow protect'),
+ ('overstate_narrow_scene_support',MATH,'float rangeSupport = saturate((reference.z - reference.x) / 0.02);','float rangeSupport = 1.0;','low contrast variation does not gain full authority'),
+ ('force_outlier_upper_anchor',FX,'float upper = min(highest, mean + 2.0 * spread);','float upper = highest;','sparse outlier limits scene upper anchor'),
+ ('discard_scene_applied_guide',FX,'darkening *= LuminalRaySceneGuide(rank, reference);','darkening *= 1.0 + 0.0 * LuminalRaySceneGuide(rank, reference);','scene guide proportionally modulates applied shading'),
+ ('admit_flat_scene_coordinate',MATH,'span > 0.000001','span >= 0.0','flat scene has no resolved tonal guidance'),
+ ('run_reference_at_zero_strength',FX,'LuminalRayAO_OverallStrength > 0.0 &&','LuminalRayAO_OverallStrength >= 0.0 &&','zero strength skips scene work for final'),
+ ('discard_weight_view_gain',FX,'signal = gain * signal / (1.0 + (gain - 1.0) * signal);','signal = gain * signal / (gain + 0.0 * signal);','diagnostic metric display encoding'),
+ ('clip_weight_view_gain',FX,'signal = gain * signal / (1.0 + (gain - 1.0) * signal);','signal = saturate(gain * signal);','diagnostic metric display encoding'),
+ ('leak_weight_gain_to_all_diagnostics',FX,'if (LuminalRayAO_View == 30)\n        {','if (LuminalRayAO_View >= 28)\n        {','diagnostic metric display encoding'),
+ ('discard_mean_distance',FX,'meanDistance += (weight / observedWeight) * distanceDelta;','meanDistance += 0.0 * (weight / observedWeight) * distanceDelta;','admitted distance normalized by reach'),
+ ('erase_distance_variance',FX,'weightedDistanceM2 += weight * distanceDelta * (fractionalDistance - meanDistance);','weightedDistanceM2 += 0.0 * weight * distanceDelta * (fractionalDistance - meanDistance);','witness reduction matches raw diagnostic metric'),
+ ('use_depth_coverage_as_weight',FX,'observedWeight / 16.0, 1.0);','coverage / 16.0, 1.0);','default gain exposes weak admitted weight'),
+ ('reverse_blocker_partition',FX,'if (block > 0.0)','if (block < 0.0)','valid black blocker brightness'),
+ ('invert_blocker_weight_share',FX,'blockerWeight / observedWeight, 1.0);','nonblockerWeight / observedWeight, 1.0);','zero blocker share is valid'),
+ ('admit_absent_blocker_mean',FX,'if (LuminalRayAO_View == 31 && partition.x >= 0.0)','if (LuminalRayAO_View == 31)','absent blocker category is not black brightness'),
+ ('reverse_affine_prediction',FX,'float prediction = projectedDerivative * meanDistancePixels;','float prediction = -projectedDerivative * meanDistancePixels;','affine prediction matches observed contrast'),
+ ('admit_incomplete_prediction',FX,'if (complete < 0.5) return;','if (complete < -1.0) return;','incomplete neighborhood rejects affine concordance'),
+ ('invert_concordance_residual',FX,'prediction : observedContrast - prediction;','prediction : prediction - observedContrast;','signed residual preserves scale conflict'),
+ ('erase_metric_validity_color',FX,'return float4(signal, signal, 1.0, 1.0);','return float4(signal, signal, 0.0, 1.0);','diagnostic validity visible'),
  ('erase_corner_contribution',MATH,'cardinalDifference * cardinalWeight + cornerDifference','cardinalDifference * cardinalWeight + cornerDifference * 0.0','neighborhood depth ramp preserves magnitude'),
- ('admit_missing_corner',FX,'northeast.z * northwest.z * southeast.z * southwest.z;','(1.0 + 0.0 * (northeast.z * northwest.z * southeast.z * southwest.z));','missing corner invalidates neighborhood but not cross'),
+ ('admit_missing_corner',FX,'float completeNeighborhood = east.z * west.z * south.z * north.z *\n            northeast.z * northwest.z * southeast.z * southwest.z;','float completeNeighborhood = east.z * west.z * south.z * north.z *\n            (1.0 + 0.0 * (northeast.z * northwest.z * southeast.z * southwest.z));','missing corner invalidates neighborhood but not cross'),
  ('swap_neighborhood_field',FX,'if (LuminalRayAO_View == 24 || LuminalRayAO_View == 26)','if (LuminalRayAO_View == 25 || LuminalRayAO_View == 27)','neighborhood depth ramp preserves angle'),
  ('reverse_depth_heading',FX,'float2 depthDifference = float2(west.x - east.x, north.x - south.x)','float2 depthDifference = float2(east.x - west.x, south.x - north.x)','depth gradient heading matches analytic truth'),
  ('reverse_light_heading',FX,'float2 lightDifference = float2(east.y - west.y, south.y - north.y);','float2 lightDifference = float2(west.y - east.y, north.y - south.y);','luminance gradient heading matches independent analytic truth'),
@@ -31,8 +53,8 @@ mutations=[
  ('erase_form_diagnostic',MATH,'return 0.42 + 0.58 * saturate(normalKeyAgreement);','return 0.42 + 0.0 * saturate(normalKeyAgreement);','clay form study reconstructs tilt'),
  ('dead_technique_diagnostic',FX,'return float4(1.0, 0.0, 1.0, 1.0);','return float4(0.0, 0.0, 0.0, 1.0);','forced output proves technique path'),
 ]
-results=[]
-for name,relative,before,after,expected in mutations:
+def execute_mutation(item):
+    name,relative,before,after,expected=item
     with tempfile.TemporaryDirectory() as tmp:
         candidate=Path(tmp)/'candidate'
         shutil.copytree(ROOT,candidate,ignore=shutil.ignore_patterns('evidence','__pycache__'))
@@ -46,5 +68,8 @@ for name,relative,before,after,expected in mutations:
         found=run.returncode!=0 and expected in combined
         print(name,'DETECTED' if found else 'NOT DETECTED',flush=True)
         if not found:raise SystemExit(combined)
-        results.append({'mutation':name,'status':'DETECTED','assertion':expected})
+        return {'mutation':name,'status':'DETECTED','assertion':expected}
+# Independent temporary candidates; preserve declaration order in the receipt.
+with ThreadPoolExecutor(max_workers=4) as pool:
+    results=list(pool.map(execute_mutation,mutations))
 (ROOT/'evidence/MUTATIONS.json').write_text(json.dumps({'status':'PASS','mutations':results},indent=2)+'\n')

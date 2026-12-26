@@ -11,11 +11,18 @@ sampler2D LuminalRayAO_EvidenceSampler { Texture = LuminalRayAO_EvidenceTexture;
 // RGBA: signed ray direction XY, valid depth, active ray.
 texture2D LuminalRayAO_DirectionTexture { Width = BUFFER_WIDTH; Height = BUFFER_HEIGHT; Format = RGBA16F; MipLevels = 1; };
 sampler2D LuminalRayAO_DirectionSampler { Texture = LuminalRayAO_DirectionTexture; MinFilter = POINT; MagFilter = POINT; MipFilter = POINT; AddressU = CLAMP; AddressV = CLAMP; };
+// One shared current-frame tonal reference: low, mean, high, valid.
+texture2D LuminalRayAO_SceneTexture { Width = 1; Height = 1; Format = RGBA32F; MipLevels = 1; };
+sampler2D LuminalRayAO_SceneSampler { Texture = LuminalRayAO_SceneTexture; MinFilter = POINT; MagFilter = POINT; MipFilter = POINT; AddressU = CLAMP; AddressV = CLAMP; };
 // All controls have an actual consumer; no secondary transport controls.
 uniform bool LuminalRayAO_Enabled < ui_label = "Enable Luminal Ray AO"; > = true;
 // Composite-only mix: the ray's own illumination and shadow evidence are unchanged.
 uniform float LuminalRayAO_OverallStrength < ui_type = "slider"; ui_label = "Overall Strength"; ui_min = 0.0; ui_max = 1.0; ui_step = 0.01; ui_tooltip = "Blends the unshaded image with the complete ray-driven effect."; > = 0.30;
-uniform int LuminalRayAO_View < ui_type = "combo"; ui_label = "Output"; ui_items = "Final Image\0Source\0Shadow Fade (Applied %)\0Ray Shadow (Raw %)\0Geometric Obstruction\0Ray Brightness (Highlight %)\0Luminal Direction\0Shade Direction\0March Coverage\0Depth Validity\0Active Ray\0Technique Test (Magenta)\0Depth Cue Gap (100x)\0March Gap (100x)\0Depth Value Log\0Cue Admission\0Clay Maquette (Ray Fade)\0Clay Form Study (Diagnostic)\0Ray Observation Valid\0March Heading (Unweighted)\0Depth Gradient Heading\0Luminance Gradient Heading\0Depth Gradient Magnitude (100x)\0Luminance Gradient Magnitude (100x)\0Depth Neighborhood Heading\0Luminance Neighborhood Heading\0Depth Neighborhood Magnitude (100x)\0Luminance Neighborhood Magnitude (100x)\0"; > = 0;
+// Display-only exposure; gain 1 reproduces the raw normalized weight view.
+uniform float LuminalRayAO_WeightViewGain < ui_type = "slider"; ui_category = "Diagnostic Visibility"; ui_label = "Ray Weight View Gain"; ui_min = 1.0; ui_max = 512.0; ui_step = 1.0; ui_tooltip = "Brightens only Ray Admitted Weight (view 30), retaining its full range. 1 shows raw normalized weight."; > = 128.0;
+// Optional scene-relative receiver protection for games that already apply shading.
+uniform bool LuminalRayAO_SceneAware < ui_label = "Scene Aware (Protect Existing Tonal Ends)"; ui_tooltip = "Protects relative shadows and highlights from extra AO, favoring scene midtones. Does not alter ray evidence."; > = false;
+uniform int LuminalRayAO_View < ui_type = "combo"; ui_label = "Output"; ui_items = "Final Image\0Source\0Shadow Fade (Applied %)\0Ray Shadow (Raw %)\0Geometric Obstruction\0Ray Brightness (Highlight %)\0Luminal Direction\0Shade Direction\0March Coverage\0Depth Validity\0Active Ray\0Technique Test (Magenta)\0Depth Cue Gap (100x)\0March Gap (100x)\0Depth Value Log\0Cue Admission\0Clay Maquette (Ray Fade)\0Clay Form Study (Diagnostic)\0Ray Observation Valid\0March Heading (Unweighted)\0Depth Gradient Heading\0Luminance Gradient Heading\0Depth Gradient Magnitude (100x)\0Luminance Gradient Magnitude (100x)\0Depth Neighborhood Heading\0Luminance Neighborhood Heading\0Depth Neighborhood Magnitude (100x)\0Luminance Neighborhood Magnitude (100x)\0Ray Mean Observation Distance\0Ray Observation Distance Spread\0Ray Admitted Weight\0Blocker Sample Brightness\0Nonblocker Sample Brightness\0Blocker Sample Weight Share\0Ray Receiver Contrast\0Local Affine Contrast Prediction\0Ray Minus Local Prediction\0Scene Relative Luminance\0Scene Tonal Guidance\0Scene Reference (RGB Low Mean High)\0"; > = 0;
 uniform float LuminalRayAO_Reach < ui_type = "slider"; ui_label = "March Reach (px)"; ui_min = 4.0; ui_max = 32.0; > = 24.0;
 uniform float LuminalRayAO_CueRadius < ui_type = "slider"; ui_label = "Local Direction Cue Radius (px)"; ui_min = 2.0; ui_max = 12.0; > = 6.0;
 uniform float LuminalRayAO_RelativeBias < ui_type = "drag"; ui_label = "Relative Obstruction Bias"; ui_min = 0.000001; ui_max = 0.02; ui_step = 0.000001; > = 0.00025;
@@ -28,6 +35,42 @@ uniform float3 LuminalRayAO_ClayTone < ui_type = "color"; ui_category = "Clay Ma
 uniform float3 LuminalRayAO_ClayShadow < ui_type = "color"; ui_category = "Clay Maquette"; ui_label = "Clay Shadow Color"; > = float3(0.12, 0.11, 0.10);
 uniform float3 LuminalRayAO_ClayBackground < ui_type = "color"; ui_category = "Clay Maquette"; ui_label = "Invalid Depth Background"; > = float3(0.14, 0.15, 0.16);
 uniform float LuminalRayAO_ClayFov < ui_type = "slider"; ui_category = "Clay Maquette"; ui_label = "Approximate Vertical FOV"; ui_min = 30.0; ui_max = 120.0; ui_step = 1.0; > = 60.0;
+float4 LuminalRayAO_SceneReferencePS(float4 position : SV_Position, float2 uv : TEXCOORD) : SV_Target
+{
+    // The shared 1x1 target is written even when not needed, so stale reference data cannot leak.
+    bool inspect = LuminalRayAO_View >= 37 && LuminalRayAO_View <= 39;
+    bool apply = LuminalRayAO_SceneAware && LuminalRayAO_Enabled && LuminalRayAO_OverallStrength > 0.0 &&
+        (LuminalRayAO_View == 0 || LuminalRayAO_View == 2 || LuminalRayAO_View == 16);
+    if (!inspect && !apply) return float4(0.0, 0.0, 0.0, 0.0);
+    // A deterministic 32x32 stratified grid across the captured frame, not more rays.
+    float lowest = 1.0;
+    float highest = 0.0;
+    float mean = 0.0;
+    float moment = 0.0;
+    float count = 0.0;
+    [loop]
+    for (int sceneSample = 0; sceneSample < 1024; ++sceneSample)
+    {
+        float2 sampleUv = (float2((float)(sceneSample % 32), (float)(sceneSample / 32)) + float2(0.5, 0.5)) / 32.0;
+        float light = CAMERA_OBSCURA_Luma(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(sampleUv, 0.0, 0.0)).rgb);
+        // Reject nonfinite or otherwise unusable computed luminance.
+        if (!(light >= 0.0 && light <= 1.0)) continue;
+        lowest = min(lowest, light);
+        highest = max(highest, light);
+        count += 1.0;
+        float deviation = light - mean;
+        mean += deviation / count;
+        moment += deviation * (light - mean);
+    }
+    // Do not extrapolate a reference from sparse valid samples.
+    if (count < 512.0) return float4(0.0, 0.0, 0.0, 0.0);
+    // Limit the influence of isolated black/white outliers. These are moment-based
+    // tonal anchors, not percentiles or exact extrema of the original full image.
+    float spread = sqrt(max(moment / count, 0.0));
+    float lower = max(lowest, mean - 2.0 * spread);
+    float upper = min(highest, mean + 2.0 * spread);
+    return float4(lower, mean, upper, 1.0);
+}
 bool LuminalRayAO_Inside(float2 uv)
 {
     // Explicitly reject screen exits instead of admitting clamped edge pixels.
@@ -70,7 +113,9 @@ float LuminalRayAO_LocalTangent(float2 uv, float2 direction, float centerDepth)
     return LuminalRayDerivative(negative, centerDepth, positive,
         CAMERA_OBSCURA_DepthConfidence(negative), CAMERA_OBSCURA_DepthConfidence(positive));
 }
-float4 LuminalRayAO_March(float2 uv, float2 direction, float receiverDepth, float tangentDerivative, float anchorDistance)
+// The optional records describe the original admitted samples; they do not choose or attenuate them.
+float4 LuminalRayAO_March(float2 uv, float2 direction, float receiverDepth, float tangentDerivative, float anchorDistance,
+    out float4 momentsOut, out float4 partitionOut)
 {
     // This is the only traversal loop in the effect.
     float reach = clamp(LuminalRayAO_Reach, 4.0, 32.0);
@@ -92,6 +137,16 @@ float4 LuminalRayAO_March(float2 uv, float2 direction, float receiverDepth, floa
     float weightedLight = 0.0;
     float observedWeight = 0.0;
     float coverage = 0.0;
+    // Instrument only these diagnostic modes. No extra ray, sample, or color read.
+    bool collectConcordance = LuminalRayAO_View >= 28 && LuminalRayAO_View <= 36;
+    float meanDistance = 0.0;
+    float weightedDistanceM2 = 0.0;
+    float blockerWeightedLight = 0.0;
+    float blockerWeight = 0.0;
+    float nonblockerWeightedLight = 0.0;
+    float nonblockerWeight = 0.0;
+    momentsOut = float4(0.0, 0.0, 0.0, 0.0);
+    partitionOut = float4(-1.0, -1.0, 0.0, 0.0);
     [loop]
     for (int sampleStep = 0; sampleStep < 16; ++sampleStep)
     {
@@ -147,6 +202,27 @@ float4 LuminalRayAO_March(float2 uv, float2 direction, float receiverDepth, floa
             float light = CAMERA_OBSCURA_Luma(tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(sampleUv, 0.0, 0.0)).rgb);
             weightedLight += light * weight;
             observedWeight += weight;
+            if (collectConcordance)
+            {
+                // Use the actual admitted weight and distance; depth coverage is not observation mass.
+                float fractionalDistance = distancePixels / reach;
+                // Weighted online variance avoids cancellation when all samples lie at one distance.
+                float distanceDelta = fractionalDistance - meanDistance;
+                meanDistance += (weight / observedWeight) * distanceDelta;
+                weightedDistanceM2 += weight * distanceDelta * (fractionalDistance - meanDistance);
+                // Separate samples where the ray's geometry test reported positive obstruction.
+                // This is a partition of observations, not a physical light transport decomposition.
+                if (block > 0.0)
+                {
+                    blockerWeightedLight += light * weight;
+                    blockerWeight += weight;
+                }
+                else
+                {
+                    nonblockerWeightedLight += light * weight;
+                    nonblockerWeight += weight;
+                }
+            }
         }
         // A nearer blocker suppresses later observations, but never its own observation.
         obstruction = max(obstruction, block);
@@ -154,6 +230,13 @@ float4 LuminalRayAO_March(float2 uv, float2 direction, float receiverDepth, floa
     // The measured ray brightness itself specifies the complementary shadow fraction.
     // The geometry and coverage remain evidence, not external intensity multipliers.
     float observedLight = LuminalRayLight(weightedLight, observedWeight);
+    if (collectConcordance && observedWeight > 0.000001)
+    {
+        float distanceVariance = max(weightedDistanceM2 / observedWeight, 0.0);
+        momentsOut = float4(meanDistance, sqrt(distanceVariance), observedWeight / 16.0, 1.0);
+        partitionOut = float4(LuminalRayLight(blockerWeightedLight, blockerWeight),
+            LuminalRayLight(nonblockerWeightedLight, nonblockerWeight), blockerWeight / observedWeight, 1.0);
+    }
     float validCoverage = saturate(coverage / 16.0);
     float shade = LuminalRayShadowFade(observedLight);
     // The ungated diagnostic displays the measured gap before the user threshold.
@@ -166,6 +249,8 @@ void LuminalRayAO_TracePS(float4 position : SV_Position, float2 uv : TEXCOORD,
     // Unavailable brightness uses an exact negative sentinel, not black light.
     evidenceOut = float4(0.0, 0.0, -1.0, 0.0);
     directionOut = float4(0.0, 0.0, 0.0, 0.0);
+    // Scene inspection needs only the shared color reference, not depth or ray traversal.
+    if (LuminalRayAO_View >= 37 && LuminalRayAO_View <= 39) return;
     if (LuminalRayAO_View == 1 || LuminalRayAO_View == 11) return;
     // Final-image bypass does not run the march when disabled or at zero overall strength.
     if (LuminalRayAO_View == 0 && (!LuminalRayAO_Enabled || LuminalRayAO_OverallStrength <= 0.0)) return;
@@ -262,7 +347,46 @@ void LuminalRayAO_TracePS(float4 position : SV_Position, float2 uv : TEXCOORD,
     if (LuminalRayAO_View == 10 || LuminalRayAO_View == 19) return;
     // One call, one direction, one primary march, no recursive or cached lighting.
     float derivative = LuminalRayAO_LocalTangent(uv, direction, receiverDepth);
-    evidenceOut = LuminalRayAO_March(uv, direction, receiverDepth, derivative, radius);
+    float4 moments = float4(0.0, 0.0, 0.0, 0.0);
+    float4 partition = float4(-1.0, -1.0, 0.0, 0.0);
+    evidenceOut = LuminalRayAO_March(uv, direction, receiverDepth, derivative, radius, moments, partition);
+    if (LuminalRayAO_View >= 28 && LuminalRayAO_View <= 36)
+    {
+        // New diagnostic payload: X = raw metric, W = admitted metric validity.
+        float observedBrightness = evidenceOut.z;
+        evidenceOut = float4(0.0, 0.0, 0.0, 0.0);
+        if (moments.w < 0.5) return;
+        if (LuminalRayAO_View == 28) evidenceOut = float4(moments.x, 0.0, 0.0, 1.0);
+        if (LuminalRayAO_View == 29) evidenceOut = float4(moments.y, 0.0, 0.0, 1.0);
+        if (LuminalRayAO_View == 30) evidenceOut = float4(moments.z, 0.0, 0.0, 1.0);
+        if (LuminalRayAO_View == 31 && partition.x >= 0.0) evidenceOut = float4(partition.x, 0.0, 0.0, 1.0);
+        if (LuminalRayAO_View == 32 && partition.y >= 0.0) evidenceOut = float4(partition.y, 0.0, 0.0, 1.0);
+        if (LuminalRayAO_View == 33) evidenceOut = float4(partition.z, 0.0, 0.0, 1.0);
+        if (LuminalRayAO_View == 34) evidenceOut = float4(observedBrightness - centerLight, 0.0, 0.0, 1.0);
+        if (LuminalRayAO_View == 35 || LuminalRayAO_View == 36)
+        {
+            // A local affine model is a comparison, not an illumination estimate or a shading authority.
+            // Four corner reads augment the existing axial taps only for these diagnostics.
+            float3 northeast = LuminalRayAO_Probe(uv + float2(delta.x, -delta.y), receiverDepth, centerLight);
+            float3 northwest = LuminalRayAO_Probe(uv + float2(-delta.x, -delta.y), receiverDepth, centerLight);
+            float3 southeast = LuminalRayAO_Probe(uv + float2(delta.x, delta.y), receiverDepth, centerLight);
+            float3 southwest = LuminalRayAO_Probe(uv + float2(-delta.x, delta.y), receiverDepth, centerLight);
+            float complete = east.z * west.z * south.z * north.z *
+                northeast.z * northwest.z * southeast.z * southwest.z;
+            if (complete < 0.5) return;
+            float2 cardinal = float2(east.y - west.y, south.y - north.y);
+            float2 corners = float2(northeast.y + southeast.y - northwest.y - southwest.y,
+                southeast.y + southwest.y - northeast.y - northwest.y);
+            // Zero derivative is a valid affine prediction with complete support, even without a heading.
+            float4 localCue = LuminalRayStencilCue(cardinal, corners, radius, complete, 0.0);
+            float projectedDerivative = dot(localCue.xy, direction) * localCue.z;
+            float meanDistancePixels = moments.x * clamp(LuminalRayAO_Reach, 4.0, 32.0);
+            float prediction = projectedDerivative * meanDistancePixels;
+            float observedContrast = observedBrightness - centerLight;
+            float metric = LuminalRayAO_View == 35 ? prediction : observedContrast - prediction;
+            evidenceOut = float4(metric, 0.0, 0.0, 1.0);
+        }
+    }
 }
 float3 LuminalRayAO_DirectionColor(float2 direction, float signal)
 {
@@ -341,6 +465,17 @@ float4 LuminalRayAO_DisplayPS(float4 position : SV_Position, float2 uv : TEXCOOR
     if (LuminalRayAO_View == 11) return float4(1.0, 0.0, 1.0, 1.0);
     float4 source = tex2Dlod(CAMERA_OBSCURA_FrameColorSampler, float4(uv, 0.0, 0.0));
     if (LuminalRayAO_View == 1) return source;
+    if (LuminalRayAO_View >= 37 && LuminalRayAO_View <= 39)
+    {
+        float4 reference = tex2Dlod(LuminalRayAO_SceneSampler, float4(0.5, 0.5, 0.0, 0.0));
+        if (reference.w < 0.5) return float4(0.0, 0.0, 0.0, 1.0);
+        if (LuminalRayAO_View == 39) return float4(reference.rgb, 1.0);
+        float rank = LuminalRayScenePosition(CAMERA_OBSCURA_Luma(source.rgb), reference);
+        if (rank < 0.0) return float4(0.0, 0.0, 0.0, 1.0);
+        float metric = LuminalRayAO_View == 37 ? rank : LuminalRaySceneGuide(rank, reference);
+        // Blue marks a resolved relative coordinate, including valid zero protection.
+        return float4(metric, metric, 1.0, 1.0);
+    }
     if (LuminalRayAO_View == 0 && (!LuminalRayAO_Enabled || LuminalRayAO_OverallStrength <= 0.0)) return source;
     float4 direction = tex2Dlod(LuminalRayAO_DirectionSampler, float4(uv, 0.0, 0.0));
     if (LuminalRayAO_View == 9) return float4(direction.zzz, 1.0);
@@ -362,12 +497,35 @@ float4 LuminalRayAO_DisplayPS(float4 position : SV_Position, float2 uv : TEXCOOR
         float magnitude = direction.z > 0.5 ? saturate(evidence.z * 100.0) : 0.0;
         return float4(magnitude.xxx, 1.0);
     }
+    if (LuminalRayAO_View >= 28 && LuminalRayAO_View <= 36)
+    {
+        // Blue distinguishes valid zero from absence. Signed metrics use a centered, monotonic display mapping.
+        if (evidence.w < 0.5) return float4(0.0, 0.0, 0.0, 1.0);
+        float signal = LuminalRayAO_View >= 34 ? 0.5 + 0.5 * evidence.x / (1.0 + abs(evidence.x)) : saturate(evidence.x);
+        // The normalized admitted weight can be very small even on valid rays.
+        // A monotonic, endpoint-preserving display curve lifts weak weights without clipping.
+        if (LuminalRayAO_View == 30)
+        {
+            float gain = clamp(LuminalRayAO_WeightViewGain, 1.0, 512.0);
+            signal = gain * signal / (1.0 + (gain - 1.0) * signal);
+        }
+        return float4(signal, signal, 1.0, 1.0);
+    }
     float centerDepth = CAMERA_OBSCURA_LoadDepth(uv);
     // Use the stored brightness directly so that highlight and shadow remain complementary
     // even after the RGBA16F working field rounds the mean brightness.
     float rawShadow = LuminalRayShadowFade(evidence.z);
     // Apply a single global mix after the ray's fade has been determined.
     float darkening = LuminalRayAO_Enabled && direction.z > 0.5 ? rawShadow * saturate(LuminalRayAO_OverallStrength) : 0.0;
+    // The optional receiver-tone guidance affects applied shading only.
+    // Neither the raw ray brightness nor the complementary raw fade changes.
+    if (LuminalRayAO_SceneAware && darkening > 0.0 &&
+        (LuminalRayAO_View == 0 || LuminalRayAO_View == 2 || LuminalRayAO_View == 16))
+    {
+        float4 reference = tex2Dlod(LuminalRayAO_SceneSampler, float4(0.5, 0.5, 0.0, 0.0));
+        float rank = LuminalRayScenePosition(CAMERA_OBSCURA_Luma(source.rgb), reference);
+        darkening *= LuminalRaySceneGuide(rank, reference);
+    }
     if (LuminalRayAO_View == 16) return LuminalRayAO_Clay(centerDepth, direction.z, darkening, source.a);
     if (LuminalRayAO_View == 17) return LuminalRayAO_ClayFormStudy(uv, centerDepth, direction.z, source.a);
     if (LuminalRayAO_View == 18)
@@ -400,6 +558,12 @@ technique LUNAR_FLOWER_LuminalRayAO < ui_label = "Lunar Flower - Luminal Ray AO"
         RenderTarget1 = LFInput_LuminalRayAODepthTex;
         ClearRenderTargets = true;
         VertexCount = 3;
+    }
+    pass SceneReference
+    {
+        VertexShader = PostProcessVS;
+        PixelShader = LuminalRayAO_SceneReferencePS;
+        RenderTarget0 = LuminalRayAO_SceneTexture;
     }
     pass SinglePrimaryMarch
     {

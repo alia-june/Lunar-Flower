@@ -41,6 +41,18 @@ Introduced a diagnostic-only 3x3 neighborhood derivative (four existing axial po
 
 Validation complete: 167,450 extracted CPU assertions, 23 deliberate defects detected, 45,360 separate field-boundary cases and 8,640 candidate raster-shift pairs. Native FX compilation and live visual acceptance pending.
 
-## Provisional publication — 2026-12-26
+## v0.2.7 — first concordance instrumentation
 
-Operator authorized publication of v0.2.6. Documentation and archive identity mark provisional public evaluation. Source, presets, tests and test evidence preserved byte-for-byte. Main release defaults and v0.2.4 rollback remain unchanged. Native validation and concordance remain reserved.
+Preserved the existing single ray and its effects. Added diagnostic-only weighted distance, dispersion, admitted weight, independently supported blocker/nonblocker sample means and share, observed ray contrast, local affine contrast prediction, and signed residual. Adopted the Guided Detail Reclamation architectural precedent of observable guidance and admission distinct from final application, without importing its effect-specific masks. Added 9,000 exact admitted-stream reducer cases; all 16,800 paired inherited host records match v0.2.6. View indices 0–27, math header and presets preserved. Validation covers missing depth, active ray without admitted weight, valid black, partial neighborhood, affine ramp, changing continuation, and diagnostic independence. No native FX compile, GPU timings, or game visual validation. No publication.
+
+## v0.2.8 — admitted-weight diagnostic visibility
+
+Operator reported dark Ray Admitted Weight output. Added a view-30-only, endpoint-preserving exposure transfer with default gain 128 and adjustable 1–512; unit gain restores v0.2.7 raw brightness. No change to the actual ray, raw metric, source/clay shading, or other views. 22,200 inherited paired host records identical with view 30 at unit gain and other views at non-unit gain. Native game appearance and GPU behavior remain pending. Local only.
+
+Validation: 200,305 extracted CPU assertions; 36 deliberate defects detected; 22,200 exact paired host records.
+
+## v0.2.9 — scene-aware tonal protection
+
+Operator requested a scene-aware toggle for already-shaded games and selected protection of both relative tonal ends with intermediate-tone emphasis. Added one 1×1 current-frame reference pass, a 32×32 captured-luminance grid, moment-limited anchors, an optional receiver-tone composite guide and views 37–39. Toggle defaults off, raw ray selection/evidence/fade remain independent. Added scene-aware example preset. All 22,200 baseline comparisons with toggle off pass; 4,736 on/off inherited-view comparisons preserve admitted sample and raw signals. The 2-sigma outlier bound and span support 0.02 are provisional choices, not calibrated scene-analysis claims. Native FX compilation, game screenshot evaluation, and GPU timing remain open. Local candidate only.
+
+Validation: 368,668 extracted CPU assertions; 44 deliberate defects detected; 22,200 exact paired host records and 4,736 paired on/off scene-guidance cases.

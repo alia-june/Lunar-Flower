@@ -76,4 +76,21 @@ float4 LuminalRayStencilCue(float2 cardinalDifference, float2 cornerDifference, 
     // The original admission policy gives unsupported or unresolved headings no vote.
     return LuminalRayAngularCue(equivalentDifference, radius, completeNeighborhood, epsilon);
 }
+// Scene awareness is an opt-in composite guide, independent of the primary ray.
+float LuminalRayScenePosition(float receiverLight, float4 reference)
+{
+    float span = reference.z - reference.x;
+    // Absent, flat or nonfinite reference cannot define a relative highlight or shadow.
+    if (!(reference.w >= 0.5 && span > 0.000001 && receiverLight >= 0.0 && receiverLight <= 1.0)) return -1.0;
+    return saturate((receiverLight - reference.x) / span);
+}
+float LuminalRaySceneGuide(float position, float4 reference)
+{
+    // No resolved tonal coordinate: protect the source from supplemental shading.
+    if (position < 0.0) return 0.0;
+    // Narrow-range noise should not suddenly gain full shading authority.
+    float rangeSupport = saturate((reference.z - reference.x) / 0.02);
+    // Symmetric end protection: zero at the tonal anchors, unity at their midpoint.
+    return saturate(4.0 * position * (1.0 - position)) * rangeSupport;
+}
 #endif

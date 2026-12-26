@@ -2,6 +2,111 @@
   "status": "PASS",
   "mutations": [
     {
+      "mutation": "ignore_scene_toggle_reference",
+      "status": "DETECTED",
+      "assertion": "scene-aware off skips reference and lookup"
+    },
+    {
+      "mutation": "use_absolute_receiver_tone",
+      "status": "DETECTED",
+      "assertion": "relative tonal guidance affine invariant"
+    },
+    {
+      "mutation": "remove_tonal_end_protection",
+      "status": "DETECTED",
+      "assertion": "relative highlight and shadow protect"
+    },
+    {
+      "mutation": "overstate_narrow_scene_support",
+      "status": "DETECTED",
+      "assertion": "low contrast variation does not gain full authority"
+    },
+    {
+      "mutation": "force_outlier_upper_anchor",
+      "status": "DETECTED",
+      "assertion": "sparse outlier limits scene upper anchor"
+    },
+    {
+      "mutation": "discard_scene_applied_guide",
+      "status": "DETECTED",
+      "assertion": "scene guide proportionally modulates applied shading"
+    },
+    {
+      "mutation": "admit_flat_scene_coordinate",
+      "status": "DETECTED",
+      "assertion": "flat scene has no resolved tonal guidance"
+    },
+    {
+      "mutation": "run_reference_at_zero_strength",
+      "status": "DETECTED",
+      "assertion": "zero strength skips scene work for final"
+    },
+    {
+      "mutation": "discard_weight_view_gain",
+      "status": "DETECTED",
+      "assertion": "diagnostic metric display encoding"
+    },
+    {
+      "mutation": "clip_weight_view_gain",
+      "status": "DETECTED",
+      "assertion": "diagnostic metric display encoding"
+    },
+    {
+      "mutation": "leak_weight_gain_to_all_diagnostics",
+      "status": "DETECTED",
+      "assertion": "diagnostic metric display encoding"
+    },
+    {
+      "mutation": "discard_mean_distance",
+      "status": "DETECTED",
+      "assertion": "admitted distance normalized by reach"
+    },
+    {
+      "mutation": "erase_distance_variance",
+      "status": "DETECTED",
+      "assertion": "witness reduction matches raw diagnostic metric"
+    },
+    {
+      "mutation": "use_depth_coverage_as_weight",
+      "status": "DETECTED",
+      "assertion": "default gain exposes weak admitted weight"
+    },
+    {
+      "mutation": "reverse_blocker_partition",
+      "status": "DETECTED",
+      "assertion": "valid black blocker brightness"
+    },
+    {
+      "mutation": "invert_blocker_weight_share",
+      "status": "DETECTED",
+      "assertion": "zero blocker share is valid"
+    },
+    {
+      "mutation": "admit_absent_blocker_mean",
+      "status": "DETECTED",
+      "assertion": "absent blocker category is not black brightness"
+    },
+    {
+      "mutation": "reverse_affine_prediction",
+      "status": "DETECTED",
+      "assertion": "affine prediction matches observed contrast"
+    },
+    {
+      "mutation": "admit_incomplete_prediction",
+      "status": "DETECTED",
+      "assertion": "incomplete neighborhood rejects affine concordance"
+    },
+    {
+      "mutation": "invert_concordance_residual",
+      "status": "DETECTED",
+      "assertion": "signed residual preserves scale conflict"
+    },
+    {
+      "mutation": "erase_metric_validity_color",
+      "status": "DETECTED",
+      "assertion": "diagnostic validity visible"
+    },
+    {
       "mutation": "erase_corner_contribution",
       "status": "DETECTED",
       "assertion": "neighborhood depth ramp preserves magnitude"

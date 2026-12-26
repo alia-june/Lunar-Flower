@@ -1,6 +1,6 @@
 # Angular boundary accuracy — v0.2.6
 
-**Provisional public experiment; independent evidence. Concordance reserved.** Angular measurement refers to screen-pixel gradient heading, not incident-light direction or a geometric visibility integral.
+**Local experiment; independent evidence. Concordance reserved.** Angular measurement refers to screen-pixel gradient heading, not incident-light direction or a geometric visibility integral.
 
 ## Experimental measurement
 

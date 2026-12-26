@@ -1,19 +1,20 @@
 {
   "upstream": "alia-june/Lunar-Flower",
-  "commit": "6cc82b44c5b89c215fa8a055c0180eef90f57843",
-  "published_candidate_commit": "5273117e6f5ef0b49fc5528d7c6028dcae25a30e",
-  "local_previous": "Luminal-Ray-AO-v0.2.5",
-  "local_previous_archive_sha256": "c33f58bb1b8ebde6c702b3c8d558447b2d253b7e4287df684aebddc725f25403",
+  "upstream_commit": "6cc82b44c5b89c215fa8a055c0180eef90f57843",
+  "previous_published_commit": "eed7a1f636e25ae371fe64d841fba9d27119a449",
+  "local_previous": "Luminal-Ray-AO-v0.2.8",
+  "local_previous_archive_sha256": "5ddbf2df0084a6ce0b1b6980e91baf8bcbc78ab62bc4f3feaca00c5833054a46",
+  "guidance_precedent": "https://github.com/dastardlyrat/OpenSurface-CameraObscura-GuidedDetail",
   "files": [
     {
       "path": "reshade-shaders/Shaders/lunar_flower_luminal_ray_ao/api/LUNAR_FLOWER_LuminalRayMath.fxh",
-      "sha256": "ccb23baca094cc1ccc16fbf29d12f219215bff815fb6be1d04e2707e5ee49324",
-      "previous_sha256": "321483266ae52d7816f48050cbfb4c885e4244dce88d90d5e4f1a4c2f9a797f9"
+      "sha256": "e39f06459a4302557471e1ccb564a1f310a19fecceb15d369519f30449ba77c4",
+      "previous_sha256": "ccb23baca094cc1ccc16fbf29d12f219215bff815fb6be1d04e2707e5ee49324"
     },
     {
       "path": "reshade-shaders/Shaders/lunar_flower_luminal_ray_ao/effects/LUNAR_FLOWER_LuminalRayAO.fx",
-      "sha256": "1a0d86395cad3108c8b4cfac7703e9734ded594fa225c1825189ac729235deba",
-      "previous_sha256": "aeb3915a325c2000cb1ccdf8870c6c7dd43a6d070bfc5047d78ffadc4f7d3f3e"
+      "sha256": "84e37d9a4ae2884f6960c5f13345f0efcc18af2a86f9aa1c865e3ba99517c5a0",
+      "previous_sha256": "b95ff5c58418839ef10797f86e7ac1030e08ac25a4f9862b3e2e2222b79fc9dc"
     },
     {
       "path": "reshade-shaders/Shaders/lunar_flower_luminal_ray_ao/header/CAMERA_OBSCURA_AtomicCommon.fxh",
@@ -30,5 +31,6 @@
       "sha256": "862937fab3721a27ba683bd34dcaa983e601616b11a2ed0938d22f57cae1d619",
       "previous_sha256": "862937fab3721a27ba683bd34dcaa983e601616b11a2ed0938d22f57cae1d619"
     }
-  ]
+  ],
+  "publication": "LOCAL_ONLY"
 }

@@ -3,7 +3,7 @@
   "native_fx_compile": "NOT_RUN",
   "GPU_visual_acceptance": "NOT_RUN",
   "tests": {
-    "assertions": 167450,
+    "assertions": 368668,
     "randomized_cases": 10000,
     "flat_rgb": 0.65,
     "default_black_ray_rgb": 0.455,
@@ -19,6 +19,28 @@
     "form_slope_r": 0.359625,
     "clay_dark_r": 0.168868,
     "clay_bright_r": 0.697163,
+    "scene_awareness": {
+      "isolation_cases": 4736,
+      "max_affine_invariance_error": 7.09668e-07,
+      "tested_receiver_luma": 0.2,
+      "scene_factor": 0.6164,
+      "baseline_output": 0.153236,
+      "guided_output": 0.171175,
+      "narrow_range_guide": 0.0484377
+    },
+    "concordance": {
+      "witness_cases": 9000,
+      "max_witness_error": 2.38419e-07,
+      "flat_mean_distance_fraction": 0.0738668,
+      "flat_spread_fraction": 0,
+      "flat_weight_fraction": 0.00688378,
+      "flat_residual": 0,
+      "dark_continuation_contrast": -0.0495008,
+      "bright_continuation_contrast": 0.265657,
+      "shared_affine_prediction": 0.288115,
+      "dark_residual": -0.337616,
+      "bright_residual": -0.022458
+    },
     "angular_cases": 1080,
     "max_depth_heading_error_deg": 0.000539585,
     "max_luminance_heading_error_deg": 9.39151e-05,
@@ -119,11 +141,13 @@
   },
   "pass_order": [
     "CaptureFrameInputs",
+    "SceneReference",
     "SinglePrimaryMarch",
     "Composite"
   ],
   "maximum_primary_march_samples": 16,
+  "maximum_scene_reference_samples": 1024,
   "include_closure": 5,
-  "effect_sha256": "1a0d86395cad3108c8b4cfac7703e9734ded594fa225c1825189ac729235deba",
+  "effect_sha256": "84e37d9a4ae2884f6960c5f13345f0efcc18af2a86f9aa1c865e3ba99517c5a0",
   "source_revision": "6cc82b44c5b89c215fa8a055c0180eef90f57843"
 }

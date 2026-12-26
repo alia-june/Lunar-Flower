@@ -20,7 +20,16 @@ for name in ['CAMERA_OBSCURA_SafeRcp','CAMERA_OBSCURA_StableNoise01','CAMERA_OBS
 for name in ['LuminalRayAO_Inside','LuminalRayAO_Probe','LuminalRayAO_Direction','LuminalRayAO_LocalTangent','LuminalRayAO_March',
              'LuminalRayAO_TracePS','LuminalRayAO_DirectionColor','LuminalRayAO_ClayPosition','LuminalRayAO_ClayTangent','LuminalRayAO_ClayNormal','LuminalRayAO_Clay','LuminalRayAO_ClayFormStudy','LuminalRayAO_DisplayPS']:
     parts.append(extract(source,name))
+if 'float4 LuminalRayAO_SceneReferencePS(' in source:
+    parts.insert(6, extract(source,'LuminalRayAO_SceneReferencePS'))
 body='\n\n'.join(parts)
+# Host-only witness hook: copy admitted observations before the new accumulators.
+# Never modify sample selection, weights, or the candidate FX file.
+observation_anchor = '            observedWeight += weight;'
+assert body.count(observation_anchor) == 1
+body = body.replace(observation_anchor, observation_anchor +
+    '\n            witnessObservation(light, weight, distancePixels, block);')
+
 # Translate only HLSL vector swizzles, semantics and output references, not algorithms.
 body=re.sub(r'\s*:\s*(SV_Position|TEXCOORD|SV_Target[0-9]*)\b','',body)
 body=body.replace('out float4 ','float4& ').replace('[loop]','')
@@ -41,7 +50,9 @@ with tempfile.TemporaryDirectory() as tmp:
     print(run.stdout,end='')
     cases=json.loads(run.stdout)
 # Audit structural properties and dependency closure separately.
-assert len(re.findall(r'\bfor\s*\(',source))==1
+assert len(re.findall(r'\bfor\s*\(',extract(source,'LuminalRayAO_March')))==1
+assert len(re.findall(r'\bfor\s*\(',source))==2
+assert 'sceneSample < 1024' in extract(source,'LuminalRayAO_SceneReferencePS')
 assert 'for (int sampleStep = 0; sampleStep < 16; ++sampleStep)' in source
 assert 'if (sampleStep == anchorSlot) scheduledDistance = anchorDistance;' in source
 assert 'LuminalRayAO_LocalTangent(uv, direction, receiverDepth)' in source
@@ -56,7 +67,7 @@ assert 'LuminalRayAO_View == 16) return LuminalRayAO_Clay' in source
 assert 'if (LuminalRayAO_View == 11) return float4(1.0, 0.0, 1.0, 1.0);' in source
 assert 'tex2D(' not in source
 passes=re.findall(r'^\s*pass (\w+)',source,re.M)
-assert passes==['CaptureFrameInputs','SinglePrimaryMarch','Composite']
+assert passes==['CaptureFrameInputs','SceneReference','SinglePrimaryMarch','Composite']
 assert 'RenderTarget0 = LuminalRayAO_EvidenceTexture;' in source and 'RenderTarget1 = LuminalRayAO_DirectionTexture;' in source
 seen=set()
 def closure(path):
@@ -69,7 +80,7 @@ def closure(path):
         closure(child)
 closure(EFFECT)
 record={'status':'PASS_EXTRACTED_CPU_AND_STATIC_ONLY','native_fx_compile':'NOT_RUN','GPU_visual_acceptance':'NOT_RUN',
-        'tests':cases,'pass_order':passes,'maximum_primary_march_samples':16,'include_closure':len(seen),
+        'tests':cases,'pass_order':passes,'maximum_primary_march_samples':16,'maximum_scene_reference_samples':1024,'include_closure':len(seen),
         'effect_sha256':hashlib.sha256(EFFECT.read_bytes()).hexdigest(),'source_revision':'6cc82b44c5b89c215fa8a055c0180eef90f57843'}
 (ROOT/'evidence/VALIDATION.json').write_text(json.dumps(record,indent=2)+'\n')
 print('Source structure and complete extracted CPU output path passed.')
