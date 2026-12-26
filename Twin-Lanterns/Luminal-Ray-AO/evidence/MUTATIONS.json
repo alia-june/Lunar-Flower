@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "mutations": [
+    {
+      "mutation": "ignore_overall_strength",
+      "status": "DETECTED",
+      "assertion": "default strength retains seventy percent"
+    },
+    {
+      "mutation": "omit_strength_saturation",
+      "status": "DETECTED",
+      "assertion": "overall strength interpolates source output"
+    },
+    {
+      "mutation": "scale_raw_diagnostic",
+      "status": "DETECTED",
+      "assertion": "raw shadow invariant under overall strength"
+    },
+    {
+      "mutation": "erase_unknown_sentinel",
+      "status": "DETECTED",
+      "assertion": "unavailable ray sentinel"
+    },
+    {
+      "mutation": "scale_by_support",
+      "status": "DETECTED",
+      "assertion": "support does not scale brightness"
+    },
+    {
+      "mutation": "clamp_shadow",
+      "status": "DETECTED",
+      "assertion": "black ray is full shadow"
+    },
+    {
+      "mutation": "invert_brightness",
+      "status": "DETECTED",
+      "assertion": "black ray is full shadow"
+    },
+    {
+      "mutation": "reinstate_geometry_gate",
+      "status": "DETECTED",
+      "assertion": "valid light ray shades without geometric obstruction"
+    },
+    {
+      "mutation": "discard_composite",
+      "status": "DETECTED",
+      "assertion": "default strength retains seventy percent"
+    },
+    {
+      "mutation": "restore_absolute_depth_gap",
+      "status": "DETECTED",
+      "assertion": "low normalized depth geometry produces visible output"
+    },
+    {
+      "mutation": "unanchor_cue",
+      "status": "DETECTED",
+      "assertion": "thin cue intersection receives an anchored march sample"
+    },
+    {
+      "mutation": "erase_clay_fade",
+      "status": "DETECTED",
+      "assertion": "clay uses direct endpoint fade"
+    },
+    {
+      "mutation": "erase_clay_backdrop",
+      "status": "DETECTED",
+      "assertion": "invalid depth neutral clay backdrop"
+    },
+    {
+      "mutation": "erase_form_diagnostic",
+      "status": "DETECTED",
+      "assertion": "clay form study reconstructs tilt"
+    },
+    {
+      "mutation": "dead_technique_diagnostic",
+      "status": "DETECTED",
+      "assertion": "forced output proves technique path"
+    }
+  ]
+}

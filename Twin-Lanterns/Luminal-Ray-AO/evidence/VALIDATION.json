@@ -1,0 +1,33 @@
+{
+  "status": "PASS_EXTRACTED_CPU_AND_STATIC_ONLY",
+  "native_fx_compile": "NOT_RUN",
+  "GPU_visual_acceptance": "NOT_RUN",
+  "tests": {
+    "assertions": 30243,
+    "randomized_cases": 10000,
+    "flat_rgb": 0.65,
+    "default_black_ray_rgb": 0.455,
+    "dark_blocker_rgb": 0.0512321,
+    "bright_blocker_rgb": 0.605091,
+    "low_depth_blocker_rgb": 0.0512318,
+    "low_depth_blocker_obstruction": 0.863633,
+    "thin_blocker_rgb": 0.1291,
+    "dark_blocker_brightness": 0.0788186,
+    "dark_blocker_obstruction": 0.863633,
+    "clay_flat_r": 0.74,
+    "form_flat_r": 0.626957,
+    "form_slope_r": 0.359625,
+    "clay_dark_r": 0.168868,
+    "clay_bright_r": 0.697163,
+    "applied_shadow_fade": 0.921181
+  },
+  "pass_order": [
+    "CaptureFrameInputs",
+    "SinglePrimaryMarch",
+    "Composite"
+  ],
+  "maximum_primary_march_samples": 16,
+  "include_closure": 5,
+  "effect_sha256": "1bd1efea27b90fc59d137ec01b0f1d08642391e1cffafd292300524cf31e53c2",
+  "source_revision": "6cc82b44c5b89c215fa8a055c0180eef90f57843"
+}

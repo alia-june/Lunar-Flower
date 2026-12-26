@@ -6,6 +6,14 @@ limits added light by the configured ceiling and remaining output-channel room.
 
 **Public cross-repository research catalog:** [human research map](https://alia-june.github.io/research.html) · [machine-oriented discovery](https://alia-june.github.io/machine.html) · [structured public index](https://alia-june.github.io/research-index.json). This dated, read-only directory points to public entry points; it is not a runtime control, a substitute for current source verification, or permission to mine personal methodological profiles.
 
+## Provisional development candidate — Luminal Ray AO v0.2.4
+
+**Experimental public evaluation only — not promoted.** This branch adds one adaptive primary ray march with ray-brightness-driven directional shadowing, no spokes or additional bounce, a Clay Maquette mode and a single Overall Strength control (default 30%). Cracked Crystal remains the production default; its code and downloads are unchanged.
+
+[Download provisional ZIP](downloads/provisional/Luminal-Ray-AO-v0.2.4-provisional.zip) · [SHA-256](downloads/provisional/Luminal-Ray-AO-v0.2.4-provisional.zip.sha256) · [Source, installation, controls and limitations](Twin-Lanterns/Luminal-Ray-AO/README.md) · [Validation evidence](Twin-Lanterns/Luminal-Ray-AO/evidence/VALIDATION.json).
+
+30,243 extracted CPU assertions passed; 15 deliberate defects detected. Native ReShade compilation, visual acceptance in-game, and GPU timings are not established. This branch is not a production release.
+
 ## Twin Lantern — Cracked Crystal (default)
 
 **[Download Twin Lantern — Cracked Crystal](https://raw.githubusercontent.com/alia-june/Lunar-Flower/main/downloads/Twin-Lantern-Cracked-Crystal.zip)**
