@@ -4,6 +4,18 @@
 
 [Provisional package](../../downloads/provisional/Luminal-Ray-AO-v0.2.4-provisional.zip) (repository checkout) · [Validation](evidence/VALIDATION.json) · [Mutation tests](evidence/MUTATIONS.json).
 
+## Role: first pass and diagnostic pass
+
+Luminal Ray AO is both a provisional **first-pass illumination-coupled shading effect** and a **diagnostic instrument**. The first role establishes the observed ray-driven highlight/shadow field. The second exposes the evidence used to describe that field: apparent luminance, geometric obstruction, observation validity, ray heading, shadow fraction and clay form.
+
+These are conceptual roles, not a claim that the shader executes in a single GPU pass. The current shader uses three passes (capture, one primary march, composite).
+
+### Angular evidence and concordance — reserved
+
+Angular definition and accuracy are the next research subject. The existing luminal-direction and shade-direction displays encode the same selected screen-space march heading, modulated by different measured signals; they are not independent estimates of physical incoming light or shadow propagation. The geometric and luminal observations must remain distinguishable.
+
+No relationship between the two views beyond their actual shared representation is presumed. Their agreement, opposition, complementarity or independence must be examined from evidence; an angular concordance and comparison with existing AO, directional occlusion and indirect-light methods will follow. Concordance is not implemented in this candidate.
+
 ## Direct ray shading
 
 There is exactly one adaptive primary march, with no spokes, secondary bounce, GI contribution, or independent AO shading kernel.
