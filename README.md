@@ -20,19 +20,20 @@ The signature Lunar Flower lighting effect. Cracked Crystal gathers visible scen
 
 ### Luminal Ray AO
 
-A provisional **first-pass directional obscurance shader and illumination diagnostic instrument**. A single adaptive primary ray observes apparent illumination and determines the highlight-to-shadow fade. Rather than adding bounce light, Luminal Ray AO describes shading in relation to visible illumination and exposes the evidence behind it.
+A provisional **first-pass directional obscurance shader and illumination diagnostic instrument**. A single adaptive ray observes apparent illumination and determines the highlight-to-shadow fade. Rather than adding bounce light, Luminal Ray AO couples the direction and strength of shading to visible illumination.
 
-- First-pass ray shading, with no spokes or secondary bounces.
-- Optional **Scene Aware** mode protects relative shadows and highlights, emphasizing intermediate tones (off by default).
-- Diagnostic views for ray evidence, angular and concordance studies, and current-frame tonal guidance.
-- Clay Maquette mode for studying form without original surface colors.
-- One Overall Strength control, starting at 30%.
+**[Download Luminal Ray AO v0.3.3](https://raw.githubusercontent.com/alia-june/Lunar-Flower/ee3375941b785930ae57eb43b7f0899d28e574fa/downloads/provisional/Luminal-Ray-AO-v0.3.3-provisional.zip)** · [Installation and controls](https://github.com/alia-june/Lunar-Flower/blob/ee3375941b785930ae57eb43b7f0899d28e574fa/Twin-Lanterns/Luminal-Ray-AO/README.md) · [Checksum](https://github.com/alia-june/Lunar-Flower/blob/ee3375941b785930ae57eb43b7f0899d28e574fa/downloads/provisional/Luminal-Ray-AO-v0.3.3-provisional.zip.sha256)
 
-**[Download Luminal Ray AO v0.2.9](https://raw.githubusercontent.com/alia-june/Lunar-Flower/885fbc628a4a9b680728d7c2cafa42ac014806ca/downloads/provisional/Luminal-Ray-AO-v0.2.9-provisional.zip)** · [Installation and controls](https://github.com/alia-june/Lunar-Flower/blob/885fbc628a4a9b680728d7c2cafa42ac014806ca/Twin-Lanterns/Luminal-Ray-AO/README.md) · [Scene Aware guide](https://github.com/alia-june/Lunar-Flower/blob/885fbc628a4a9b680728d7c2cafa42ac014806ca/Twin-Lanterns/Luminal-Ray-AO/SCENE-AWARE.md) · [Checksum](https://github.com/alia-june/Lunar-Flower/blob/885fbc628a4a9b680728d7c2cafa42ac014806ca/downloads/provisional/Luminal-Ray-AO-v0.2.9-provisional.zip.sha256) · [Publication record](https://github.com/alia-june/Lunar-Flower/blob/885fbc628a4a9b680728d7c2cafa42ac014806ca/Twin-Lanterns/Luminal-Ray-AO/PUBLICATION.json) · [Development branch](https://github.com/alia-june/Lunar-Flower/tree/experiment/luminal-ray-ao-v0.2.9) · [v0.2.6 rollback](https://github.com/alia-june/Lunar-Flower/tree/experiment/luminal-ray-ao-v0.2.6)
+- **One-ray concordance:** an optional guided detail correction derived from the same observed ray, with independently adjustable application gain. No secondary ray or bounce.
+- **Guided feathering:** smooths the concordance correction according to nearby depth, illumination and ray-direction agreement, without blurring the primary ray shading.
+- **Scene Aware:** protects relative shadows and highlights in games with existing tonal shading.
+- **Diagnostics and Clay Maquette:** examine ray evidence, angular agreement, concordance, feathering and form.
 
-Scene Aware uses a shared sampled current-frame luminance reference to modulate only applied shading; raw ray evidence and fade are unchanged. It is not an existing-AO detector. With the toggle off, the archived extracted-CPU comparison preserved 22,200 inherited records; 4,736 toggle-isolation cases preserved the original raw payload. During publication the extracted-CPU/static validation reran successfully (368,668 assertions). The archive records 44 detected mutations. Archive documentation retains its prepublication wording.
+Start with the included `Luminal-Ray-AO-Concordance.ini` for the new refinement, or `Luminal-Ray-AO-Reference.ini` for primary-only shading. Concordance and Scene Aware are opt-in; Overall Strength starts at 30%. The feathered correction adds at most 12 texture reads per admitted receiver, with no added render pass or render target.
 
-*Provisional public research prototype, not a production promotion. Native ReShade compilation, GPU timing, and in-game visual acceptance remain open.*
+[One-ray concordance and feathering guide](https://github.com/alia-june/Lunar-Flower/blob/ee3375941b785930ae57eb43b7f0899d28e574fa/Twin-Lanterns/Luminal-Ray-AO/ONE-RAY-CONCORDANCE.md) · [Scene Aware guide](https://github.com/alia-june/Lunar-Flower/blob/ee3375941b785930ae57eb43b7f0899d28e574fa/Twin-Lanterns/Luminal-Ray-AO/SCENE-AWARE.md) · [Publication record](https://github.com/alia-june/Lunar-Flower/blob/ee3375941b785930ae57eb43b7f0899d28e574fa/Twin-Lanterns/Luminal-Ray-AO/PUBLICATION.json) · [Development branch](https://github.com/alia-june/Lunar-Flower/tree/experiment/luminal-ray-ao-v0.3.3) · [v0.2.9 rollback](https://github.com/alia-june/Lunar-Flower/tree/experiment/luminal-ray-ao-v0.2.9)
+
+*Provisional public research prototype, not a production promotion. Extracted CPU/static validation: 412,825 assertions; 70 detected mutations; 34,200 exact inherited host records with feathering disabled. Native compilation and GPU timing have not been independently verified; in-game visual feedback is positive but not a measured benchmark.*
 
 ### Stable 1.4
 

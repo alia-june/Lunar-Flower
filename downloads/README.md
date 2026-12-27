@@ -19,6 +19,19 @@ The [stable default alias](Twin-Lanterns-Default.zip) is byte-identical to the
 shader/include set, selected defaults and validation records. Older builds
 remain available below. The third stage and temporal history are not included.
 
+## Luminal Ray AO — provisional v0.3.3
+
+**[Download Luminal Ray AO v0.3.3](https://raw.githubusercontent.com/alia-june/Lunar-Flower/ee3375941b785930ae57eb43b7f0899d28e574fa/downloads/provisional/Luminal-Ray-AO-v0.3.3-provisional.zip)** · [Installation and controls](https://github.com/alia-june/Lunar-Flower/blob/ee3375941b785930ae57eb43b7f0899d28e574fa/Twin-Lanterns/Luminal-Ray-AO/README.md) · [SHA-256](https://github.com/alia-june/Lunar-Flower/blob/ee3375941b785930ae57eb43b7f0899d28e574fa/downloads/provisional/Luminal-Ray-AO-v0.3.3-provisional.zip.sha256)
+
+First-pass directional obscurance and illumination diagnostics, with optional one-ray
+concordance, adjustable correction gain, and edge-aware correction feathering.
+No secondary rays, additional rendering passes, or new full-frame targets.
+Use the Concordance preset for the new refinement or Reference for primary-only shading.
+
+[Publication and validation record](https://github.com/alia-june/Lunar-Flower/blob/ee3375941b785930ae57eb43b7f0899d28e574fa/Twin-Lanterns/Luminal-Ray-AO/PUBLICATION.json) · [v0.2.9 rollback](https://github.com/alia-june/Lunar-Flower/tree/experiment/luminal-ray-ao-v0.2.9)
+
+This is a provisional research release, not a production promotion.
+
 ## Promoted family — 2026-12-09
 
 Fresh input capture and invalid-depth handling are included in each standalone
