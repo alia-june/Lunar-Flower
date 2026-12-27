@@ -1,0 +1,19 @@
+{
+  "decision": "retire_secondary_from_active_local_development",
+  "reason": "operator reports high cost, no noticeable effect",
+  "preserved_local_archives": [
+    "Luminal-Ray-AO-v0.2.10.zip",
+    "Luminal-Ray-AO-v0.2.11.zip",
+    "Luminal-Ray-AO-v0.2.12.zip",
+    "Luminal-Ray-AO-v0.2.13.zip",
+    "Luminal-Ray-AO-v0.2.14.zip"
+  ],
+  "active_baseline": "Luminal-Ray-AO-v0.2.9",
+  "next_candidate": "Luminal-Ray-AO-v0.3.0",
+  "removed_full_frame_RGBA32F_targets": 4,
+  "removed_secondary_passes": 1,
+  "nominal_removed_bytes_1440p": 235929600,
+  "nominal_removed_bytes_4k": 530841600,
+  "native_gpu_measurement": "NOT_RUN",
+  "public_repository_changes": false
+}

@@ -66,3 +66,7 @@ Operator reported that Ray Admitted Weight appears dark. The controlled flat aff
 Introduce Ray Weight View Gain in Diagnostic Visibility, default 128, adjustable 1–512. For normalized weight x, display y = g*x/(1+(g-1)*x). This is a strictly ordered transfer for positive gain, preserving zero and one without clipping; gain 1 restores the raw view. At the witness value, default gain displays approximately 0.4701 rather than 0.00688 in red/green; blue retains validity. Gain is display-only. Black remains unavailable; zero with validity remains blue.
 
 No change to shading, admission weights, diagnostic storage, ray selection, render passes, or other views. 22,200 paired host comparisons against v0.2.7 across all 37 modes match exactly with view 30 at gain 1 and other modes at raised gain. Native appearance/performance remain unverified.
+
+## v0.3.0 successor
+
+The retired secondary-ray experiment is preserved offline. The newer single-ray concordance implementation is defined in [ONE-RAY-CONCORDANCE.md](ONE-RAY-CONCORDANCE.md). The historical diagnostics above remain unchanged; the optional application law is separate.

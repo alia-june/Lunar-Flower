@@ -2,6 +2,136 @@
   "status": "PASS",
   "mutations": [
     {
+      "mutation": "omit_feather",
+      "status": "DETECTED",
+      "assertion": "same-surface neutral neighbors taper admitted correction"
+    },
+    {
+      "mutation": "erase_feather_depth_gate",
+      "status": "DETECTED",
+      "assertion": "depth discontinuity prevents feather bleed"
+    },
+    {
+      "mutation": "remove_feather_luma_gate",
+      "status": "DETECTED",
+      "assertion": "primary luminance discontinuity prevents feather bleed"
+    },
+    {
+      "mutation": "remove_feather_direction_gate",
+      "status": "DETECTED",
+      "assertion": "opposed heading prevents feather bleed"
+    },
+    {
+      "mutation": "allow_opposing_delta",
+      "status": "DETECTED",
+      "assertion": "opposite correction cannot reverse receiver sign"
+    },
+    {
+      "mutation": "ignore_feather_neutral_receiver",
+      "status": "DETECTED",
+      "assertion": "zero receiver admission stays zero without reads"
+    },
+    {
+      "mutation": "ignore_application_gain",
+      "status": "DETECTED",
+      "assertion": "gain four magnifies actual nonclipped correction fourfold"
+    },
+    {
+      "mutation": "amplify_base_instead_of_correction",
+      "status": "DETECTED",
+      "assertion": "gain four magnifies actual nonclipped correction fourfold"
+    },
+    {
+      "mutation": "remove_application_clamp",
+      "status": "DETECTED",
+      "assertion": "clipping view reports bounded correction"
+    },
+    {
+      "mutation": "erase_gain_limit",
+      "status": "DETECTED",
+      "assertion": "application gain parameter is bounded"
+    },
+    {
+      "mutation": "ignore_unit_identity",
+      "status": "DETECTED",
+      "assertion": "coherent transition reclaims near detail through one fade"
+    },
+    {
+      "mutation": "invert_applied_fade_delta",
+      "status": "DETECTED",
+      "assertion": "applied fade view isolates receiver luminance"
+    },
+    {
+      "mutation": "invert_clipping_polarity",
+      "status": "DETECTED",
+      "assertion": "unclipped requested correction is fully retained"
+    },
+    {
+      "mutation": "erase_endpoint_range",
+      "status": "DETECTED",
+      "assertion": "bounded endpoint matches independent weighted regression"
+    },
+    {
+      "mutation": "reverse_fit_slope",
+      "status": "DETECTED",
+      "assertion": "coherent transition reclaims near detail through one fade"
+    },
+    {
+      "mutation": "erase_agreement_gate",
+      "status": "DETECTED",
+      "assertion": "weak trend magnitude rejects endpoint"
+    },
+    {
+      "mutation": "erase_endpoint_direction_gate",
+      "status": "DETECTED",
+      "assertion": "contradictory endpoint rejects"
+    },
+    {
+      "mutation": "reintroduce_agreement_attenuation",
+      "status": "DETECTED",
+      "assertion": "agreement is admission not additional attenuation"
+    },
+    {
+      "mutation": "discard_one_ray_candidate",
+      "status": "DETECTED",
+      "assertion": "coherent transition reclaims near detail through one fade"
+    },
+    {
+      "mutation": "reverse_distance_profile",
+      "status": "DETECTED",
+      "assertion": "complementary distance profiles reconstruct primary brightness"
+    },
+    {
+      "mutation": "ignore_local_cross",
+      "status": "DETECTED",
+      "assertion": "missing cross rejects"
+    },
+    {
+      "mutation": "admit_conflicting_trends",
+      "status": "DETECTED",
+      "assertion": "opposed local and observed transitions abstain"
+    },
+    {
+      "mutation": "erase_mass_gate",
+      "status": "DETECTED",
+      "assertion": "insufficient profile mass rejects endpoint"
+    },
+    {
+      "mutation": "erase_authority",
+      "status": "DETECTED",
+      "assertion": "zero share preserves primary in direct law"
+    },
+    {
+      "mutation": "invert_final_delta",
+      "status": "DETECTED",
+      "assertion": "one-ray difference equals applied rendered luminance"
+    },
+    {
+      "mutation": "force_identical_pair",
+      "status": "DETECTED",
+      "assertion": "one-ray same-frame copies match real composites"
+    },
+    {
       "mutation": "ignore_scene_toggle_reference",
       "status": "DETECTED",
       "assertion": "scene-aware off skips reference and lookup"

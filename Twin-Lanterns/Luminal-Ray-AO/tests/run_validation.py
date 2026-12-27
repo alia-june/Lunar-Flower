@@ -6,6 +6,10 @@ ROOT=Path(__file__).resolve().parents[1]
 MODULE=ROOT/'reshade-shaders/Shaders/lunar_flower_luminal_ray_ao'
 EFFECT=MODULE/'effects/LUNAR_FLOWER_LuminalRayAO.fx'
 source=EFFECT.read_text()
+# Guard the reserved HLSL declaration regression from the retired secondary experiment.
+sanitized=re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"', ' ', source, flags=re.S)
+assert not re.search(r'\b(?:float|half|double|int|uint|bool)(?:[1-4](?:x[1-4])?)?\s+(point|line|triangle|lineadj|triangleadj|sample|centroid|linear|nointerpolation|noperspective|precise|pass|technique|register|packoffset|groupshared|shared|namespace|export)\b', sanitized)
+
 atomic=(MODULE/'header/CAMERA_OBSCURA_AtomicCommon.fxh').read_text()
 def extract(text,name):
     m=re.search(r'^\w+\s+'+re.escape(name)+r'\s*\(',text,re.M)
@@ -17,11 +21,11 @@ def extract(text,name):
 parts=[re.search(r'^#define CAMERA_OBSCURA_MARCH_STEP_JITTER_STRENGTH .+$',atomic,re.M).group(0)]
 for name in ['CAMERA_OBSCURA_SafeRcp','CAMERA_OBSCURA_StableNoise01','CAMERA_OBSCURA_Luma','CAMERA_OBSCURA_DepthConfidence','CAMERA_OBSCURA_HitConfidence']:
     parts.append(extract(atomic,name))
-for name in ['LuminalRayAO_Inside','LuminalRayAO_Probe','LuminalRayAO_Direction','LuminalRayAO_LocalTangent','LuminalRayAO_March',
-             'LuminalRayAO_TracePS','LuminalRayAO_DirectionColor','LuminalRayAO_ClayPosition','LuminalRayAO_ClayTangent','LuminalRayAO_ClayNormal','LuminalRayAO_Clay','LuminalRayAO_ClayFormStudy','LuminalRayAO_DisplayPS']:
+for name in ['LuminalRayAO_ConcordanceApply','LuminalRayAO_ConcordanceInspect','LuminalRayAO_Inside','LuminalRayAO_Probe','LuminalRayAO_Direction','LuminalRayAO_LocalTangent','LuminalRayAO_March',
+             'LuminalRayAO_Concordance','LuminalRayAO_TracePS','LuminalRayAO_DirectionColor','LuminalRayAO_ClayPosition','LuminalRayAO_ClayTangent','LuminalRayAO_ClayNormal','LuminalRayAO_Clay','LuminalRayAO_ClayFormStudy','LuminalRayAO_FeatherWeight','LuminalRayAO_FeatherTap','LuminalRayAO_FeatherActive','LuminalRayAO_FeatherShadow','LuminalRayAO_ApplicationShadow','LuminalRayAO_ApplyFade','LuminalRayAO_ConcordancePair','LuminalRayAO_DisplayPS']:
     parts.append(extract(source,name))
 if 'float4 LuminalRayAO_SceneReferencePS(' in source:
-    parts.insert(6, extract(source,'LuminalRayAO_SceneReferencePS'))
+    parts.insert(8, extract(source,'LuminalRayAO_SceneReferencePS'))
 body='\n\n'.join(parts)
 # Host-only witness hook: copy admitted observations before the new accumulators.
 # Never modify sample selection, weights, or the candidate FX file.
@@ -59,7 +63,13 @@ assert 'LuminalRayAO_LocalTangent(uv, direction, receiverDepth)' in source
 assert source.count('evidenceOut = LuminalRayAO_March(')==1
 assert 'source.rgb * (1.0 - darkening)' in source
 assert 'float rawShadow = LuminalRayShadowFade(evidence.z);' in source
-assert 'rawShadow * saturate(LuminalRayAO_OverallStrength)' in source
+assert 'shadow * saturate(LuminalRayAO_OverallStrength)' in source
+assert len(re.findall(r'\btexture2D\s+',source))==3
+assert 'Secondary' not in source
+assert extract(source,'LuminalRayAO_FeatherShadow').count('LuminalRayAO_FeatherTap(')==4
+assert extract(source,'LuminalRayAO_FeatherTap').count('tex2Dlod(')==2
+assert extract(source,'LuminalRayAO_FeatherTap').count('CAMERA_OBSCURA_LoadDepth(')==1
+assert 'tex2Dlod' not in extract(source,'LuminalRayAO_Concordance')
 assert 'LuminalRayAO_OverallStrength' not in extract(source,'LuminalRayAO_March')
 for removed in ('Strength','Coupling','Relief','MaximumDarkening','DepthFade','FadeStart','FadeEnd','ClayForm'):
     assert not re.search(r'\bLuminalRayAO_'+removed+r'\b',source),removed
@@ -80,7 +90,7 @@ def closure(path):
         closure(child)
 closure(EFFECT)
 record={'status':'PASS_EXTRACTED_CPU_AND_STATIC_ONLY','native_fx_compile':'NOT_RUN','GPU_visual_acceptance':'NOT_RUN',
-        'tests':cases,'pass_order':passes,'maximum_primary_march_samples':16,'maximum_scene_reference_samples':1024,'include_closure':len(seen),
+        'tests':cases,'pass_order':passes,'maximum_primary_march_samples':16,'maximum_feather_neighbor_depth_reads':4,'maximum_feather_neighbor_field_reads':8,'additional_full_frame_targets':0,'secondary_traversals':0,'maximum_scene_reference_samples':1024,'include_closure':len(seen),
         'effect_sha256':hashlib.sha256(EFFECT.read_bytes()).hexdigest(),'source_revision':'6cc82b44c5b89c215fa8a055c0180eef90f57843'}
 (ROOT/'evidence/VALIDATION.json').write_text(json.dumps(record,indent=2)+'\n')
 print('Source structure and complete extracted CPU output path passed.')

@@ -1,8 +1,8 @@
 {
   "status": "PASS_BIT_IDENTICAL_HOST_RECORDS",
-  "baseline_sha256": "b95ff5c58418839ef10797f86e7ac1030e08ac25a4f9862b3e2e2222b79fc9dc",
-  "candidate_sha256": "84e37d9a4ae2884f6960c5f13345f0efcc18af2a86f9aa1c865e3ba99517c5a0",
-  "cases": 22200,
+  "baseline_sha256": "de81e38891421612262374906f6c8455ce6c1d66c12d4c919f73445ff00176a9",
+  "candidate_sha256": "679c4366ed111c95df04412b5016ba539c0e8fc691c3ebe0d2569483c59fb13d",
+  "cases": 34200,
   "views": [
     0,
     1,
@@ -40,10 +40,30 @@
     33,
     34,
     35,
-    36
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56
   ],
   "scenes": 22,
-  "scene_aware": false,
+  "scene_aware": "alternating on/off",
   "view_30_gain": 1,
   "other_views_gain": [
     128,
@@ -56,7 +76,7 @@
     "depth/color read counts",
     "admitted sample stream"
   ],
-  "old_record_sha256": "289f0b2082fdd70f6a1fef2241afd71ebe614e69e5b2be89439dd1a0f58c0fc5",
-  "new_record_sha256": "289f0b2082fdd70f6a1fef2241afd71ebe614e69e5b2be89439dd1a0f58c0fc5",
+  "old_record_sha256": "524068365d05e7c665aa2f7b484bd2cd141ac2c4c430358a4b375e3743fbbff0",
+  "new_record_sha256": "524068365d05e7c665aa2f7b484bd2cd141ac2c4c430358a4b375e3743fbbff0",
   "native_gpu_equivalence": "NOT_ESTABLISHED"
 }

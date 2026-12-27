@@ -3,7 +3,42 @@
   "native_fx_compile": "NOT_RUN",
   "GPU_visual_acceptance": "NOT_RUN",
   "tests": {
-    "assertions": 368668,
+    "assertions": 412825,
+    "feather_oracle_cases": 2000,
+    "feather_max_oracle_error": 6.02007e-06,
+    "one_ray_concordance": {
+      "primary_rgb": 0.401469,
+      "candidate_rgb": 0.381015,
+      "primary_light": 0.640515,
+      "candidate_light": 0.489002,
+      "endpoint": 0.489002,
+      "previous_candidate_rgb": 0.396038,
+      "endpoint_cases": 215,
+      "bounded_fit_cases": 6,
+      "endpoint_max_error": 1.99982e-07,
+      "near_light": 0.594874,
+      "far_light": 0.734044,
+      "trend_agreement": 1,
+      "blend_weight": 1,
+      "partition_cases": 300,
+      "both_present_cases": 215,
+      "partition_max_error": 1.65074e-07,
+      "default_slope_scale_deltas": [
+        -0.00261641,
+        -0.00337037,
+        -0.00565779
+      ],
+      "gain_four_scale_deltas": [
+        -0.0104657,
+        -0.0134815,
+        -0.0226312
+      ],
+      "gain_four_scale_ratios": [
+        4.00002,
+        4.00001,
+        4.00001
+      ]
+    },
     "randomized_cases": 10000,
     "flat_rgb": 0.65,
     "default_black_ray_rgb": 0.455,
@@ -146,8 +181,12 @@
     "Composite"
   ],
   "maximum_primary_march_samples": 16,
+  "maximum_feather_neighbor_depth_reads": 4,
+  "maximum_feather_neighbor_field_reads": 8,
+  "additional_full_frame_targets": 0,
+  "secondary_traversals": 0,
   "maximum_scene_reference_samples": 1024,
   "include_closure": 5,
-  "effect_sha256": "84e37d9a4ae2884f6960c5f13345f0efcc18af2a86f9aa1c865e3ba99517c5a0",
+  "effect_sha256": "679c4366ed111c95df04412b5016ba539c0e8fc691c3ebe0d2569483c59fb13d",
   "source_revision": "6cc82b44c5b89c215fa8a055c0180eef90f57843"
 }

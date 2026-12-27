@@ -60,12 +60,26 @@ static bool LuminalRayAO_Enabled=true;
 static float LuminalRayAO_OverallStrength=.30f;
 static float LuminalRayAO_WeightViewGain=128.f;
 static bool LuminalRayAO_SceneAware=false;
+static bool LuminalRayAO_ConcordanceEnabled=false;
+static float LuminalRayAO_ConcordanceShare=.75f;
+// Unit gain for inherited exact preservation; explicit gain-4 tests follow.
+static float LuminalRayAO_ConcordanceApplicationGain=1.f;
+// Disable optional neighbor sampling for inherited regressions.
+static float LuminalRayAO_FeatherStrength=0.f, LuminalRayAO_FeatherRadius=2.f, LuminalRayAO_FeatherDepthTolerance=.004f;
+static bool featherFixture=false;
+static float2 featherCenter{.5f,.5f};
+static float neighborDepth=.2f;
+static float4 neighborEvidence{0,0,.6f,1},neighborDirection{1,0,1,.6f};
+static int featherFieldReads=0;
+static bool isFeatherNeighbor(float2 uv){
+    return featherFixture && length(uv-featherCenter)>0.00001f;
+}
 static int LuminalRayAO_View=0;
 static float LuminalRayAO_Reach=24, LuminalRayAO_CueRadius=6, LuminalRayAO_RelativeBias=.00025f, LuminalRayAO_RelativeShoulder=.004f;
 static float LuminalRayAO_RaySlope=.16f, LuminalRayAO_FrontBias=.000052f, LuminalRayAO_BackThickness=.0035f;
 static float3 LuminalRayAO_ClayTone{.74f,.70f,.65f},LuminalRayAO_ClayShadow{.12f,.11f,.10f},LuminalRayAO_ClayBackground{.14f,.15f,.16f};
 static float LuminalRayAO_ClayFov=60;
-enum Scene{CLAY_SLOPE,FLAT, DARK_BLOCKER, BRIGHT_BLOCKER, SLOPE, TEXTURE_ONLY, INVALID, BLACK_FLAT, WEST_BLOCKER, LOW_DEPTH, THIN_BLOCKER, LOW_FLAT, LOW_SLOPE, BLACK_RAY, WHITE_RAY, ANGULAR_FIELD, ANGULAR_MISSING, OPPOSED_BLOCKERS, EDGE_FIELD, EDGE_RASTER, CORNER_MISSING, NARROW_SLIT, CONCORDANCE_PROFILE, SCENE_DIM_RAMP, SCENE_BRIGHT_RAMP, SCENE_NARROW_RAMP, SCENE_SPARSE_OUTLIER, SCENE_BAD_REFERENCE};
+enum Scene{CLAY_SLOPE,FLAT, DARK_BLOCKER, BRIGHT_BLOCKER, SLOPE, TEXTURE_ONLY, INVALID, BLACK_FLAT, WEST_BLOCKER, LOW_DEPTH, THIN_BLOCKER, LOW_FLAT, LOW_SLOPE, BLACK_RAY, WHITE_RAY, ANGULAR_FIELD, ANGULAR_MISSING, OPPOSED_BLOCKERS, EDGE_FIELD, EDGE_RASTER, CORNER_MISSING, NARROW_SLIT, CONCORDANCE_PROFILE, SCENE_DIM_RAMP, SCENE_BRIGHT_RAMP, SCENE_NARROW_RAMP, SCENE_SPARSE_OUTLIER, SCENE_BAD_REFERENCE,TRANSITION_RAMP,TRANSITION_CONFLICT};
 static Scene scene=FLAT;
 static int depthReads=0,colorReads=0,sceneReads=0,sceneLookupReads=0;
 static float2 geometryHeading{1,0},luminalHeading{0,1};
@@ -101,6 +115,7 @@ static float sampledEdge(float2 p,float2 heading){
 }
 static float CAMERA_OBSCURA_LoadDepth(float2 uv){
     depthReads++;
+    if(isFeatherNeighbor(uv))return neighborDepth;
     if(scene==INVALID)return 0;
     if(scene==CONCORDANCE_PROFILE)return pixelOffset(uv).x>3?.198f:.2f;
     if(scene==EDGE_FIELD||scene==EDGE_RASTER)return .2f-.02f*sampledEdge(pixelOffset(uv),geometryHeading);
@@ -123,8 +138,8 @@ static float CAMERA_OBSCURA_LoadDepth(float2 uv){
 static float4 cachedEvidence{0,0,0,0},cachedDirection{0,0,0,0},cachedSceneReference{0,0,0,0};
 enum Sampler{CAMERA_OBSCURA_FrameColorSampler,LuminalRayAO_EvidenceSampler,LuminalRayAO_DirectionSampler,LuminalRayAO_SceneSampler};
 static float4 tex2Dlod(Sampler sampler,float4 coords){
-    if(sampler==LuminalRayAO_EvidenceSampler)return cachedEvidence;
-    if(sampler==LuminalRayAO_DirectionSampler)return cachedDirection;
+    if(sampler==LuminalRayAO_EvidenceSampler){if(isFeatherNeighbor(coords.xy())){featherFieldReads++;return neighborEvidence;}return cachedEvidence;}
+    if(sampler==LuminalRayAO_DirectionSampler){if(isFeatherNeighbor(coords.xy())){featherFieldReads++;return neighborDirection;}return cachedDirection;}
     if(sampler==LuminalRayAO_SceneSampler){sceneLookupReads++;return cachedSceneReference;}
     colorReads++;
     float value=.65f;
@@ -144,6 +159,11 @@ static float4 tex2Dlod(Sampler sampler,float4 coords){
     if(scene==BLACK_RAY&&coords.x>.5f)value=0;
     if(scene==WHITE_RAY&&coords.x>.5f)value=1;
     if(scene==TEXTURE_ONLY)value=clamp(coords.x,0,1);
+    if(scene==TRANSITION_RAMP||scene==TRANSITION_CONFLICT){
+        float px=pixelOffset(coords.xy()).x;
+        value=clamp(.45f+.022f*px,0.f,1.f);
+        if(scene==TRANSITION_CONFLICT&&px>6.001f)value=clamp(.582f-.065f*(px-6.f),0.f,1.f);
+    }
     if(scene==SCENE_DIM_RAMP)value=.10f+.30f*clamp(coords.x,0,1);
     if(scene==SCENE_BRIGHT_RAMP)value=.35f+.55f*clamp(coords.x,0,1);
     if(scene==SCENE_NARROW_RAMP)value=.49f+.001f*clamp(coords.x,0,1);
@@ -170,7 +190,10 @@ static float4 run(Scene s,int view=0,float2 uv=float2(.5f,.5f)){
     sceneReads=colorReads;
     colorReads=0; // Count the reference separately from the original ray/display reads.
     check(sceneReads<=1024,"bounded global reference sample count");
-    LuminalRayAO_TracePS(position,uv,cachedEvidence,cachedDirection);
+    float2 receiverUv=uv;
+    if((view==50||view==59)&&uv.y>=.25f&&uv.y<.75f)
+        receiverUv={(uv.x-(uv.x>=.5f?.5f:0.f))*2,(uv.y-.25f)*2};
+    LuminalRayAO_TracePS(position,receiverUv,cachedEvidence,cachedDirection);
     int budget=(view==35||view==36)?27:23;
     check(depthReads<=budget,"one march plus local probes and receiver");
     return LuminalRayAO_DisplayPS(position,uv);
@@ -716,7 +739,276 @@ int main(){
         check(close(brightness+LuminalRayShadowFade(brightness),1),"complement invariant");
         check(LuminalRayShadowFade(min(l+.01f,1.f))<=LuminalRayShadowFade(l)+1e-6f,"monotonic ray brightness");
     }
-    std::cout<<"{\"assertions\":"<<checks<<",\"randomized_cases\":10000,\"flat_rgb\":"<<flat.x
+    // One-ray concordance: sampled flat ramp with no obstruction and full depth interval.
+    fixturePixel={.01f,.01f};LuminalRayAO_Reach=24;LuminalRayAO_CueRadius=6;
+    LuminalRayAO_RaySlope=0;LuminalRayAO_OverallStrength=.3f;LuminalRayAO_Enabled=true;
+    LuminalRayAO_SceneAware=false;LuminalRayAO_ConcordanceShare=1;LuminalRayAO_ConcordanceEnabled=false;
+    auto concordanceOff=run(TRANSITION_RAMP,0);float originalLight=cachedEvidence.z;
+    auto originalStream=observations;int originalDepthReads=depthReads,originalColorReads=colorReads;
+    LuminalRayAO_ConcordanceEnabled=true;auto concordanceOn=run(TRANSITION_RAMP,0);
+    float candidateLight=cachedDirection.w;
+    check(cachedEvidence.y==0&&cachedEvidence.z==originalLight&&depthReads==originalDepthReads&&colorReads==originalColorReads&&observations.size()==originalStream.size(),"one-ray concordance preserves primary and sample counts");
+    for(size_t j=0;j<originalStream.size();j++){
+        auto a=originalStream[j],b=observations[j];
+        check(a.light==b.light&&a.weight==b.weight&&a.distance==b.distance&&a.block==b.block,"one-ray concordance preserves admitted stream");
+    }
+    check(concordanceOn.x<concordanceOff.x&&candidateLight<originalLight,"coherent transition reclaims near detail through one fade");
+    auto nearView=run(TRANSITION_RAMP,40);float nearL=cachedEvidence.x;
+    auto farView=run(TRANSITION_RAMP,41);float farL=cachedEvidence.x;
+    run(TRANSITION_RAMP,42);float nearWeightShare=cachedEvidence.x;
+    run(TRANSITION_RAMP,43);float observedDelta=cachedEvidence.x;
+    run(TRANSITION_RAMP,44);float predictedDelta=cachedEvidence.x;
+    run(TRANSITION_RAMP,45);float agreement=cachedEvidence.x;
+    run(TRANSITION_RAMP,51);float blend=cachedEvidence.x;
+    check(nearView.z==1&&farView.z==1&&nearL<farL&&close(nearWeightShare*nearL+(1-nearWeightShare)*farL,originalLight),"complementary distance profiles reconstruct primary brightness");
+    check(close(observedDelta,farL-nearL)&&close(observedDelta,predictedDelta)&&close(agreement,1),"affine observed transition agrees with existing cross prediction");
+    run(TRANSITION_RAMP,52);float fittedEndpoint=cachedEvidence.x;
+    check(close(blend,1)&&close(candidateLight,fittedEndpoint),"admitted endpoint uses full configured share without duplicate attenuation");
+    float oldCandidate=originalLight+agreement*4*nearWeightShare*(1-nearWeightShare)*(nearL-originalLight);
+    float oldOutput=.45f*(1-.3f*(1-oldCandidate));
+    check(abs(concordanceOn.x-concordanceOff.x)>abs(oldOutput-concordanceOff.x)*1.5f,"endpoint reconstruction improves broad-ramp correction over v0.3.0 mixture");
+    run(TRANSITION_RAMP,54);check(close(cachedEvidence.x,fittedEndpoint-originalLight),"headroom diagnostic measures unattenuated endpoint difference");
+    auto concordanceStatus=run(TRANSITION_RAMP,49);check(cachedEvidence.x==6&&concordanceStatus.y==1,"concordant transition status");
+    LuminalRayAO_ConcordanceEnabled=false;auto conflictOff=run(TRANSITION_CONFLICT,0);
+    LuminalRayAO_ConcordanceEnabled=true;auto conflictOn=run(TRANSITION_CONFLICT,0);
+    run(TRANSITION_CONFLICT,49);check(cachedEvidence.x==5&&conflictOn.x==conflictOff.x,"opposed local and observed transitions abstain");
+    LuminalRayAO_ConcordanceShare=0;
+    check(run(TRANSITION_RAMP,0).x==concordanceOff.x&&cachedDirection.w==1,"zero concordance authority restores original");
+    LuminalRayAO_ConcordanceShare=1;
+    // Same-frame comparison exercises exact final-image law with toggle forced only for diagnostics.
+    for(bool protect:{false,true}){
+        LuminalRayAO_SceneAware=protect;LuminalRayAO_ConcordanceEnabled=false;
+        auto expectedLeft=run(TRANSITION_RAMP,0);
+        LuminalRayAO_ConcordanceEnabled=true;auto expectedRight=run(TRANSITION_RAMP,0);
+        LuminalRayAO_ConcordanceEnabled=false;
+        auto leftPair=run(TRANSITION_RAMP,50,{.25f,.5f});
+        auto rightPair=run(TRANSITION_RAMP,50,{.75f,.5f});
+        check(close(leftPair.x,expectedLeft.x)&&close(rightPair.x,expectedRight.x),"one-ray same-frame copies match real composites");
+        auto deltaDisplay=run(TRANSITION_RAMP,48);float deltaL=expectedRight.x-expectedLeft.x;
+        check(close(deltaDisplay.x,clamp(deltaL*32,0,1))&&close(deltaDisplay.y,clamp(-deltaL*32,0,1)),"one-ray difference equals applied rendered luminance");
+        check(run(TRANSITION_RAMP,50,{.25f,.1f}).x==0,"comparison letterbox");
+    }
+    LuminalRayAO_SceneAware=false;LuminalRayAO_ConcordanceEnabled=false;
+    // Independent direct law: both orientations, all abstentions, normalized bounds.
+    float4 nearRecord{.2f,3.f,1.f,1.f},farRecord{.8f,9.f,1.f,1.f};
+    float4 endpointRecord{.1f,.05f,.9f,1.f};
+    auto mix=LuminalRayAO_Concordance(.5f,nearRecord,farRecord,endpointRecord,.1f,1,1);
+    check(close(mix.x,.1f)&&close(mix.y,1)&&close(mix.z,1)&&mix.w==6,"coherent equal-weight brightening trend reaches supported near endpoint");
+    check(LuminalRayAO_Concordance(.5f,nearRecord,farRecord,endpointRecord,.1f,1,0).x==.5f,"zero share preserves primary in direct law");
+    // Independently vary brightness, mass, sign, and maximum share for the convex bound.
+    std::mt19937 lawRng(27030);std::uniform_real_distribution<float> lawU(0,1);
+    for(int trial=0;trial<10000;trial++){
+        float a=lawU(lawRng),b=lawU(lawRng),n=.001f+lawU(lawRng),f=.001f+lawU(lawRng),share=lawU(lawRng);
+        float primary=(n*a+f*b)/(n+f),dy=b-a;
+        float prediction=(trial%2==0?1.f:-1.f)*dy*(.1f+2.f*lawU(lawRng));
+        auto result=LuminalRayAO_Concordance(primary,{a,3,n,1},{b,9,f,1},{a,min(a,b),max(a,b),1},prediction/6,1,share);
+        check(result.x>=min(a,primary)-1e-6f&&result.x<=max(a,primary)+1e-6f&&result.z>=0&&result.z<=share+1e-6f,"one-ray convex bound and authority");
+        if(dy*prediction<0)check(result.x==primary&&result.z==0,"discordant sign preserves primary");
+    }
+    auto reverse=LuminalRayAO_Concordance(.5f,farRecord,nearRecord,endpointRecord,-.1f,1,1);
+    check(reverse.x==.5f&&reverse.w==3,"invalid swapped distance order abstains");
+    nearRecord.x=.8f;farRecord.x=.2f;endpointRecord.x=.9f;
+    auto darkTrend=LuminalRayAO_Concordance(.5f,nearRecord,farRecord,endpointRecord,-.1f,1,1);
+    check(close(darkTrend.x,.9f)&&darkTrend.w==6,"coherent darkening trend can lighten output");
+    check(LuminalRayAO_Concordance(.5f,nearRecord,farRecord,endpointRecord,.1f,1,1).w==5,"opposite signs reject");
+    check(LuminalRayAO_Concordance(.5f,nearRecord,farRecord,endpointRecord,-.1f,0,1).w==3,"missing cross rejects");
+    check(LuminalRayAO_Concordance(.5f,nearRecord,{.2f,9,0,0},endpointRecord,-.1f,1,1).w==1,"near-only primary remains primary");
+    check(LuminalRayAO_Concordance(.5f,{.8f,3,0,0},farRecord,endpointRecord,-.1f,1,1).w==2,"far-only primary remains primary");
+    check(LuminalRayAO_Concordance(-1,nearRecord,farRecord,endpointRecord,-.1f,1,1).x==-1,"absent primary sentinel remains absent");
+    check(LuminalRayAO_Concordance(.5f,nearRecord,farRecord,endpointRecord,0,1,1).w==4,"neutral projected cue abstains");
+    check(LuminalRayAO_Concordance(.5f,nearRecord,farRecord,endpointRecord,-.01f,1,1).w==7,"weak trend magnitude rejects endpoint");
+    auto weakMass=nearRecord;weakMass.z=.01f;
+    check(LuminalRayAO_Concordance(.5f,weakMass,farRecord,endpointRecord,-.1f,1,1).w==7,"insufficient profile mass rejects endpoint");
+    check(LuminalRayAO_Concordance(.5f,nearRecord,farRecord,{1.f,.1f,.9f,1},-.1f,1,1).w==8,"out of range endpoint rejects");
+    check(LuminalRayAO_Concordance(.5f,nearRecord,farRecord,{.3f,.1f,.9f,1},-.1f,1,1).w==8,"contradictory endpoint rejects");
+    check(LuminalRayAO_Concordance(.5f,nearRecord,farRecord,{.9f,.1f,.9f,0},-.1f,1,1).w==8,"unsupported fit rejects");
+    check(close(LuminalRayAO_Concordance(.5f,nearRecord,farRecord,endpointRecord,-.05f,1,.4f).x,.66f),"agreement is admission not additional attenuation");
+    geometryHeading={1,0};luminalHeading={1,0};run(ANGULAR_FIELD,46);
+    check(cachedEvidence.w==1&&close(cachedEvidence.x,1),"parallel depth and light heading diagnostic");
+    luminalHeading={-1,0};run(ANGULAR_FIELD,46);
+    check(cachedEvidence.w==1&&close(cachedEvidence.x,-1),"opposed depth and light heading diagnostic");
+    // Reconstruct the two summaries independently from the exact admitted stream.
+    std::mt19937 transitionRng(20261226);std::uniform_real_distribution<float> transitionU(0,1);
+    int partitionCases=0,matchedCases=0,endpointCases=0,boundedCases=0;double transitionMaxError=0,endpointMaxError=0;
+    for(int trial=0;trial<300;trial++){
+        LuminalRayAO_Reach=8+24*transitionU(transitionRng);LuminalRayAO_CueRadius=2+10*transitionU(transitionRng);
+        LuminalRayAO_RaySlope=trial%3==0?0:.16f*transitionU(transitionRng);
+        Scene sample=trial%3==0?TRANSITION_RAMP:trial%3==1?TEXTURE_ONLY:CONCORDANCE_PROFILE;
+        run(sample,40);
+        double nw=0,fw=0,nl=0,fl=0,firstD=1000,lastD=0;
+        for(auto o:observations){firstD=std::min(firstD,(double)o.distance);lastD=std::max(lastD,(double)o.distance);}
+        for(auto o:observations){
+            double coordinate=lastD-firstD<=.0001?0:(o.distance-firstD)/(lastD-firstD);
+            double nearMass=o.weight*(1-coordinate),farMass=o.weight*coordinate;
+            nw+=nearMass;fw+=farMass;nl+=nearMass*o.light;fl+=farMass*o.light;
+        }
+        check((cachedEvidence.w>.5f)==(nw>1e-6),"near partition validity matches admitted stream");
+        if(nw>1e-6){double error=std::abs(cachedEvidence.x-nl/nw);transitionMaxError=std::max(transitionMaxError,error);check(error<2e-5,"near partition mean matches independent reducer");}
+        run(sample,41);
+        check((cachedEvidence.w>.5f)==(fw>1e-6),"far partition validity matches admitted stream");
+        if(fw>1e-6){double error=std::abs(cachedEvidence.x-fl/fw);transitionMaxError=std::max(transitionMaxError,error);check(error<2e-5,"far partition mean matches independent reducer");}
+        if(nw>1e-6&&fw>1e-6){
+            run(sample,43);check(close(cachedEvidence.x,float(fl/fw-nl/nw),2e-5f),"observed transition matches independent reduction");matchedCases++;
+        }
+        // Independent two-pass double fit from the admission witness, not the shader recurrence.
+        double totalW=0,weightedX=0,weightedY=0,lo=1,hi=0;
+        for(auto o:observations){totalW+=o.weight;weightedX+=o.weight*(double)o.distance;weightedY+=o.weight*(double)o.light;lo=std::min(lo,(double)o.light);hi=std::max(hi,(double)o.light);}
+        double meanX=totalW>0?weightedX/totalW:0,meanY=totalW>0?weightedY/totalW:0,variance=0,covariance=0;
+        if(totalW>1e-6)for(auto o:observations){variance+=o.weight*(o.distance-meanX)*(o.distance-meanX)/totalW;covariance+=o.weight*(o.distance-meanX)*(o.light-meanY)/totalW;}
+        run(sample,52);
+        bool fitAvailable=totalW>1e-6&&lastD-firstD>.0001&&variance>1e-8;
+        check((cachedEvidence.w>.5f)==fitAvailable,"endpoint fit validity matches admitted distance support");
+        if(fitAvailable){
+            double fitted=meanY+(covariance/variance)*(firstD-meanX);
+            double bounded=std::max(lo,std::min(hi,fitted));
+            if(fitted<lo-1e-7||fitted>hi+1e-7)boundedCases++;
+            double err=std::abs(cachedEvidence.x-bounded);
+            endpointMaxError=std::max(endpointMaxError,err);
+            check(err<2e-5,"bounded endpoint matches independent weighted regression");
+            check(cachedEvidence.x>=lo-1e-6&&cachedEvidence.x<=hi+1e-6,"endpoint stays inside actual sample range");
+            endpointCases++;
+            run(sample,53);check(close(cachedEvidence.x,float(hi-lo),2e-5f),"observed brightness range matches admitted samples");
+        }
+        partitionCases++;
+    }
+    LuminalRayAO_Reach=24;LuminalRayAO_CueRadius=6;LuminalRayAO_RaySlope=.16f;
+    float defaultScaleChanges[3]={0,0,0};int scaleIndex=0;
+    for(float2 scale:{float2(1.f/1920,1.f/1080),float2(1.f/2560,1.f/1440),float2(1.f/3840,1.f/2160)}){
+        fixturePixel=scale;LuminalRayAO_ConcordanceEnabled=false;auto off=run(TRANSITION_RAMP,0);
+        LuminalRayAO_ConcordanceEnabled=true;auto on=run(TRANSITION_RAMP,0);
+        run(TRANSITION_RAMP,49);
+        check(cachedEvidence.x==6&&abs(on.x-off.x)>1e-5f,"adaptive profile admits default-slope short ray without extra sampling");
+        float oldScaleChanges[3]={-.00134206f,-.00140136f,-.00150058f};
+        check(abs(on.x-off.x)>abs(oldScaleChanges[scaleIndex])*1.5f,"endpoint increases actual default-scale correction over prior candidate");
+        defaultScaleChanges[scaleIndex++]=on.x-off.x;
+    }
+    // Independent application stage. A gain-one selection must equal the previous candidate.
+    float gainScaleDeltas[3]={0,0,0},gainScaleRatios[3]={0,0,0};int gainScaleIndex=0;
+    LuminalRayAO_Reach=24;LuminalRayAO_CueRadius=6;LuminalRayAO_RaySlope=.16f;LuminalRayAO_OverallStrength=.3f;
+    for(float2 scale:{float2(1.f/1920,1.f/1080),float2(1.f/2560,1.f/1440),float2(1.f/3840,1.f/2160)}){
+        fixturePixel=scale;LuminalRayAO_ConcordanceEnabled=false;auto baseImage=run(TRANSITION_RAMP,0);
+        LuminalRayAO_ConcordanceEnabled=true;LuminalRayAO_ConcordanceApplicationGain=1;auto unitImage=run(TRANSITION_RAMP,0);
+        float rawBrightness=cachedEvidence.z,admittedBrightness=cachedDirection.w;
+        int oldDepth=depthReads,oldColor=colorReads;auto oldStream=observations;
+        LuminalRayAO_ConcordanceApplicationGain=4;auto boostedImage=run(TRANSITION_RAMP,0);
+        check(cachedEvidence.z==rawBrightness&&cachedDirection.w==admittedBrightness&&depthReads==oldDepth&&colorReads==oldColor&&observations.size()==oldStream.size(),"application gain never changes evidence or sample counts");
+        for(size_t j=0;j<oldStream.size();j++){
+            auto a=oldStream[j],b=observations[j];check(a.light==b.light&&a.weight==b.weight&&a.distance==b.distance&&a.block==b.block,"application gain preserves primary admission stream");
+        }
+        float delta=boostedImage.x-baseImage.x,previousDelta=unitImage.x-baseImage.x;
+        check(close(delta,previousDelta*4,2e-5f)&&abs(delta)>abs(previousDelta),"gain four magnifies actual nonclipped correction fourfold");
+        gainScaleDeltas[gainScaleIndex]=delta;gainScaleRatios[gainScaleIndex++]=abs(delta/previousDelta);
+        auto actualDelta=run(TRANSITION_RAMP,48);
+        check(close(actualDelta.x,clamp(delta*32,0,1))&&close(actualDelta.y,clamp(-delta*32,0,1)),"boosted image delta matches actual candidate composite");
+        auto appliedDelta=run(TRANSITION_RAMP,55);float fd=delta/.45f;
+        check(close(appliedDelta.x,clamp(fd*32,0,1))&&close(appliedDelta.y,clamp(-fd*32,0,1)),"applied fade view isolates receiver luminance");
+        auto clipping=run(TRANSITION_RAMP,56);
+        check(close(clipping.x,0)&&close(clipping.y,1)&&clipping.z==1,"unclipped requested correction is fully retained");
+        LuminalRayAO_ConcordanceApplicationGain=0;
+        check(run(TRANSITION_RAMP,0).x==baseImage.x&&cachedDirection.w==1,"gain zero bypasses optional correction");
+    }
+    // Verify whole composite shares the gain and the scene-aware master protection.
+    fixturePixel={.01f,.01f};LuminalRayAO_RaySlope=0;LuminalRayAO_ConcordanceApplicationGain=4;
+    for(bool protect:{false,true}){
+        LuminalRayAO_SceneAware=protect;LuminalRayAO_ConcordanceEnabled=false;auto left=run(TRANSITION_RAMP,0);
+        LuminalRayAO_ConcordanceEnabled=true;auto right=run(TRANSITION_RAMP,0);
+        auto boostedPairLeft=run(TRANSITION_RAMP,50,{.25f,.5f});auto boostedPairRight=run(TRANSITION_RAMP,50,{.75f,.5f});
+        check(close(boostedPairLeft.x,left.x)&&close(boostedPairRight.x,right.x),"boosted same-frame A/B matches ordinary composites");
+        auto fade=run(TRANSITION_RAMP,2);
+        check(fade.x>=0&&fade.x<=.3f+1e-6f,"gain never exceeds overall strength");
+    }
+    LuminalRayAO_SceneAware=false;LuminalRayAO_ConcordanceApplicationGain=8;
+    auto clipped=run(TRANSITION_RAMP,56);check(clipped.x>0&&clipped.y<1&&clipped.z==1,"clipping view reports bounded correction");
+    auto clippedFade=run(TRANSITION_RAMP,2);check(close(clippedFade.x,.3f),"application darkening stops at master strength");
+    LuminalRayAO_OverallStrength=0;check(close(run(TRANSITION_RAMP,0).x,.45f),"zero master retains source at maximum application gain");
+    LuminalRayAO_OverallStrength=.3f;LuminalRayAO_ConcordanceEnabled=false;
+    // Direct signed transfer tests include highlight recovery, clipping, zero/no-evidence identity and bounds.
+    check(close(LuminalRayAO_ApplicationShadow(.4f,.45f,4),.6f),"gain acts only on signed correction");
+    check(close(LuminalRayAO_ApplicationShadow(.4f,.35f,4),.2f),"brightening uses the same signed gain");
+    check(LuminalRayAO_ApplicationShadow(.4f,.2f,8)==0&&LuminalRayAO_ApplicationShadow(.4f,.8f,8)==1,"gain clips at both complementary endpoints");
+    check(LuminalRayAO_ApplicationShadow(.4f,.4f,8)==.4f,"zero admitted correction cannot be amplified");
+    check(LuminalRayAO_ApplicationShadow(.4f,.45f,-1)==.4f&&close(LuminalRayAO_ApplicationShadow(.4f,.45f,100),.8f),"application gain parameter is bounded");
+    for(int trial=0;trial<10000;trial++){
+        float a=lawU(lawRng),b=lawU(lawRng),g=lawU(lawRng)*8;
+        float selected=LuminalRayAO_ApplicationShadow(a,b,g);
+        check(selected>=0&&selected<=1&&close(selected,clamp(a+g*(b-a),0,1)),"bounded signed fade application oracle");
+        check(LuminalRayAO_ApplicationShadow(a,b,0)==a&&LuminalRayAO_ApplicationShadow(a,b,1)==b,"zero and legacy gain exact identities");
+    }
+    // Exercise the actual extracted composite against deliberately heterogeneous captured fields.
+    LuminalRayAO_ConcordanceEnabled=true;
+    LuminalRayAO_ConcordanceApplicationGain=4;
+    fixturePixel={.01f,.01f};scene=FLAT;
+    featherFixture=true;
+    const float4 centerEvidence{0,0,.6f,1},centerDirection{1,0,1,.4f};
+    cachedEvidence=centerEvidence;cachedDirection=centerDirection;
+    const float raw=.4f,candidate=.6f;
+    auto feather=[&](float a,float b){return LuminalRayAO_FeatherShadow(featherCenter,a,b,centerEvidence,centerDirection,.2f);};
+    depthReads=0;featherFieldReads=0;
+    check(feather(raw,candidate).x==candidate&&depthReads==0&&featherFieldReads==0,"disabled feather exactly bypasses reads");
+    LuminalRayAO_FeatherStrength=1;
+    depthReads=0;featherFieldReads=0;
+    auto taper=feather(raw,candidate);
+    check(close(taper.x,.44f)&&close(taper.y,1),"same-surface neutral neighbors taper admitted correction");
+    check(depthReads==4&&featherFieldReads==8,"feather has four depth and eight field reads");
+    depthReads=0;featherFieldReads=0;
+    check(feather(raw,raw).x==raw&&depthReads==0&&featherFieldReads==0,"zero receiver admission stays zero without reads");
+    neighborDirection.w=.4f;
+    check(close(feather(raw,candidate).x,candidate),"uniform correction is preserved");
+    neighborDirection.w=.8f;
+    check(close(feather(raw,candidate).x,.44f),"opposite correction cannot reverse receiver sign");
+    neighborDepth=.19f;
+    check(feather(raw,candidate).x==candidate&&feather(raw,candidate).y==0,"depth discontinuity prevents feather bleed");
+    neighborDepth=0;
+    check(feather(raw,candidate).x==candidate,"invalid neighbor depth is rejected");
+    neighborDepth=.2f;neighborEvidence.z=.9f;
+    check(feather(raw,candidate).x==candidate,"primary luminance discontinuity prevents feather bleed");
+    neighborEvidence.z=.6f;neighborDirection={-1,0,1,.6f};
+    check(feather(raw,candidate).x==candidate,"opposed heading prevents feather bleed");
+    neighborDirection={1,0,1,.6f};
+    LuminalRayAO_FeatherStrength=.75f;
+    check(close(feather(raw,candidate).x,.48f),"default feather is a proportional blend");
+    // Verify the final path and diagnostics consume the same signed, feathered fade.
+    float4 pos{0,0,0,1};
+    LuminalRayAO_View=0;
+    auto featherImage=LuminalRayAO_DisplayPS(pos,featherCenter);
+    check(close(featherImage.x,.65f*(1-.3f*.72f)),"final image uses feathered correction before gain");
+    LuminalRayAO_View=57;
+    auto featherDelta=LuminalRayAO_DisplayPS(pos,featherCenter);
+    LuminalRayAO_FeatherStrength=0;LuminalRayAO_View=0;
+    auto unfeatherImage=LuminalRayAO_DisplayPS(pos,featherCenter);
+    check(close(featherDelta.x,saturate((featherImage.x-unfeatherImage.x)*32))&&featherDelta.y==0,"feather delta represents actual rendered difference");
+    LuminalRayAO_FeatherStrength=.75f;LuminalRayAO_View=59;
+    check(close(LuminalRayAO_DisplayPS(pos,{.25f,.5f}).x,unfeatherImage.x)&&close(LuminalRayAO_DisplayPS(pos,{.75f,.5f}).x,featherImage.x),"feather split matches both actual outputs");
+    LuminalRayAO_View=58;
+    check(close(LuminalRayAO_DisplayPS(pos,featherCenter).x,1),"feather support view reports compatible neighbors");
+    // Check monotone cubic depth attenuation and both signs of the correction against an independent scalar oracle.
+    float worstFeatherError=0;
+    for(int trial=0;trial<2000;trial++){
+        float receiverLight=.2f+.6f*lawU(lawRng);
+        float targetLight=lawU(lawRng);
+        float adjoiningLight=lawU(lawRng);
+        float depthGap=.008f*lawU(lawRng);
+        float turn=lawU(lawRng)*180;
+        LuminalRayAO_FeatherStrength=lawU(lawRng);
+        neighborDepth=.2f*(1-depthGap);
+        neighborEvidence={0,0,receiverLight,1};
+        neighborDirection=float4(unitAngle(turn),1,adjoiningLight);
+        float center=(1-receiverLight),chosen=(1-targetLight);
+        float correction=chosen-center,neighborCorrection=receiverLight-adjoiningLight;
+        double t=std::min<double>(1.0,double(depthGap)/.004);
+        double weight=(1-3*t*t+2*t*t*t)*std::max<double>(0.0,std::cos(double(turn)*3.141592653589793/180));
+        if(correction*neighborCorrection<0)neighborCorrection=0;
+        float expected=clamp(center+correction+LuminalRayAO_FeatherStrength*
+            float((correction+4*weight*neighborCorrection)/(1+4*weight)-correction),0,1);
+        auto actual=LuminalRayAO_FeatherShadow(featherCenter,center,chosen,float4(0,0,receiverLight,1),float4(1,0,1,targetLight),.2f);
+        worstFeatherError=max(worstFeatherError,abs(actual.x-expected));
+        check(close(actual.x,expected,2e-5f),"feather signed weighted transfer matches independent oracle");
+        check(actual.x>=0&&actual.x<=1&&(actual.x-center)*correction>=-1e-7f,"feather fade stays bounded and sign coherent");
+    }
+    featherFixture=false;LuminalRayAO_FeatherStrength=0;
+    LuminalRayAO_ConcordanceEnabled=false;
+    LuminalRayAO_ConcordanceApplicationGain=1;LuminalRayAO_RaySlope=.16f;
+    std::cout<<"{\"assertions\":"<<checks<<",\"feather_oracle_cases\":2000,\"feather_max_oracle_error\":"<<worstFeatherError<<",\"one_ray_concordance\":{\"primary_rgb\":"<<concordanceOff.x<<",\"candidate_rgb\":"<<concordanceOn.x<<",\"primary_light\":"<<originalLight<<",\"candidate_light\":"<<candidateLight<<",\"endpoint\":"<<fittedEndpoint<<",\"previous_candidate_rgb\":"<<oldOutput<<",\"endpoint_cases\":"<<endpointCases<<",\"bounded_fit_cases\":"<<boundedCases<<",\"endpoint_max_error\":"<<endpointMaxError<<",\"near_light\":"<<nearL<<",\"far_light\":"<<farL<<",\"trend_agreement\":"<<agreement<<",\"blend_weight\":"<<blend<<",\"partition_cases\":"<<partitionCases<<",\"both_present_cases\":"<<matchedCases<<",\"partition_max_error\":"<<transitionMaxError<<",\"default_slope_scale_deltas\":["<<defaultScaleChanges[0]<<","<<defaultScaleChanges[1]<<","<<defaultScaleChanges[2]<<"],\"gain_four_scale_deltas\":["<<gainScaleDeltas[0]<<","<<gainScaleDeltas[1]<<","<<gainScaleDeltas[2]<<"],\"gain_four_scale_ratios\":["<<gainScaleRatios[0]<<","<<gainScaleRatios[1]<<","<<gainScaleRatios[2]<<"]},\"randomized_cases\":10000,\"flat_rgb\":"<<flat.x
       <<",\"default_black_ray_rgb\":"<<defaultBlack.x<<",\"dark_blocker_rgb\":"<<dark.x<<",\"bright_blocker_rgb\":"<<bright.x
       <<",\"low_depth_blocker_rgb\":"<<low.x<<",\"low_depth_blocker_obstruction\":"<<lowGap<<",\"thin_blocker_rgb\":"<<thin.x
       <<",\"dark_blocker_brightness\":"<<darkBrightness<<",\"dark_blocker_obstruction\":"<<darkBlock
