@@ -4,6 +4,16 @@
 
 **Light, shadow, and form.** ReShade shaders for screen-space indirect illumination and directional shading, developed by alia june.
 
+> **Please support ReShade authors who design, write and troubleshoot their shaders without AI assistance or AI orchestration.**
+>
+> AI has helped me with my shader research and with this note. I’m building a personal, ad hoc theory of shader design by troubleshooting one implementation choice at a time.
+>
+> In Luminal Ray AO, can I soften the edge of a correction without blurring the underlying shadow? The Feather A/B view lets me compare both versions in the same frame. [Compare feathering](https://github.com/alia-june/Lunar-Flower/blob/ee3375941b785930ae57eb43b7f0899d28e574fa/Twin-Lanterns/Luminal-Ray-AO/README.md).
+
+**Try these TOO…** [Clarity](https://github.com/BlueSkyDefender/AstrayFX/blob/master/Shaders/Clarity.fx) by Ioxa (my favorite effect) · [SweetFX](https://github.com/CeeJayDK/SweetFX) by CeeJay.dk · [qUINT](https://github.com/martymcmodding/qUINT) by Marty McFly (Pascal Gilcher) · [Depth3D](https://github.com/BlueSkyDefender/Depth3D) by BlueSkyDefender · [Azen](https://github.com/Zenteon/Azen) by Zenteon
+
+I recommend these effects for what they do. Each author speaks for their own development process.
+
 ## Choose your shader
 
 | | Build | Best for |
